@@ -505,6 +505,9 @@ class Paper:
                 cp = cell.paragraphs[0]
                 cp.paragraph_format.space_before = Pt(0.5)
                 cp.paragraph_format.space_after = Pt(0.5)
+                # keep the table in one piece (and with its title): Word moves it to the next
+                # column instead of separating the header from the body
+                cp.paragraph_format.keep_with_next = i < len(rows) - 1 or bool(spec.get("notes"))
                 cp.alignment = (WD_ALIGN_PARAGRAPH.LEFT if j < spec.get("left_cols", 1)
                                 else WD_ALIGN_PARAGRAPH.CENTER)
                 text = str(val)
@@ -526,6 +529,8 @@ class Paper:
         for j, w in enumerate(widths):
             for cell in tbl.columns[j].cells:
                 cell.width = Inches(w)
+        for row in tbl.rows:                      # never split a row across columns or pages
+            row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
         if spec.get("notes"):
             n = self.doc.add_paragraph(style="Figure Caption")
             n.paragraph_format.space_before = Pt(2)

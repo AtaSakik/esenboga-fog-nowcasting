@@ -23,7 +23,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from esenboga.config import RAW_METAR, RAW_TAF, STATION  # noqa: E402
+from esenboga.config import RAW_LIVE, RAW_METAR, RAW_TAF, STATION  # noqa: E402
 
 UA = "Mozilla/5.0 (academic research; YMH453 fog nowcasting project)"
 IEM_URL = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py"
@@ -68,6 +68,31 @@ def download_iem_year(year: int, station: str = STATION, force: bool = False) ->
     with gzip.open(out, "wt", encoding="utf-8", newline="") as fh:
         fh.write(text)
     print(f"  IEM {year}: {len(rows) - 1} reports -> {out.name}", flush=True)
+    return out
+
+
+def download_iem_period(start: date, end: date, station: str = STATION, force: bool = False) -> Path:
+    """METAR/SPECI text of [start, end) from IEM, kept apart from the yearly study archive
+    (data/raw/live/), for the verification of the real-time record (scripts/11_live_season.py)."""
+    out = RAW_LIVE / f"{station}_IEM_{start:%Y%m%d}_{end:%Y%m%d}.csv.gz"
+    if out.exists() and not force:
+        return out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    params = [
+        ("station", station), ("data", "metar"),
+        ("year1", start.year), ("month1", start.month), ("day1", start.day),
+        ("year2", end.year), ("month2", end.month), ("day2", end.day),
+        ("tz", "Etc/UTC"), ("format", "onlycomma"), ("latlon", "no"),
+        ("missing", "M"), ("trace", "T"), ("direct", "no"),
+        ("report_type", 3), ("report_type", 4),
+    ]
+    text = _get(IEM_URL + "?" + urllib.parse.urlencode(params))
+    rows = list(csv.reader(io.StringIO(text)))
+    if not rows or rows[0][:3] != ["station", "valid", "metar"]:
+        raise RuntimeError(f"unexpected IEM payload: {text[:200]!r}")
+    with gzip.open(out, "wt", encoding="utf-8", newline="") as fh:
+        fh.write(text)
+    print(f"  IEM {start}..{end}: {len(rows) - 1} reports -> {out.name}", flush=True)
     return out
 
 
@@ -188,7 +213,7 @@ def _months(start: str, end: str):
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("what", choices=["iem", "taf", "ogimet-metar", "awc-taf"])
+    ap.add_argument("what", choices=["iem", "iem-period", "taf", "ogimet-metar", "awc-taf"])
     ap.add_argument("--start", default="2000", help="year (iem) or YYYY-MM (taf/ogimet)")
     ap.add_argument("--end", default=str(date.today().year))
     ap.add_argument("--force", action="store_true")
@@ -202,6 +227,9 @@ def main() -> None:
             download_ogimet_taf_month(y, m, force=args.force)
     elif args.what == "awc-taf":
         download_awc_taf_recent()
+    elif args.what == "iem-period":      # --start / --end as YYYY-MM-DD, end exclusive
+        download_iem_period(date.fromisoformat(args.start), date.fromisoformat(args.end),
+                            force=args.force)
     else:
         for y, m in _months(args.start, args.end):
             download_ogimet_metar_month(y, m, force=args.force)

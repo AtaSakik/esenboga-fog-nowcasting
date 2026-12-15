@@ -7,6 +7,7 @@ if (-not (Test-Path $py)) { $py = "python" }
 & $py src/esenboga/download.py iem --start 2005 --end 2026          # METAR/SPECI archive (IEM)
 & $py src/esenboga/download.py ogimet-metar --start 2005-01 --end 2012-12   # gap filling
 & $py src/esenboga/download.py awc-taf                                # last 30 days of TAFs
+& $py src/esenboga/download.py iem-period --start 2026-10-25 --end 2026-12-16   # reports of the real-time period
 & $py scripts/01_prepare_data.py          # decode, QC, grid, features, targets
 & $py -m pytest tests -q                  # parser, TAF, solar geometry, leakage tests
 & $py scripts/04_imbalance_ablation.py    # class-imbalance strategies (fog, 3 h)
@@ -20,5 +21,6 @@ if (-not (Test-Path $py)) { $py = "python" }
 & $py scripts/06_shap.py                  # explainability
 & $py scripts/07_figures.py               # figures (EN/TR)
 & $py scripts/08_operational_replay.py    # operational period + parity check
+& $py scripts/11_live_season.py          # real-time record (frozen at LIVE_END) vs persistence, TREND, TAF
 & $py report/build_paper.py               # IEEE manuscript (EN/TR, DOCX + PDF)
 & $py report/build_docs.py                # TÜBİTAK 2209-A proposal draft + plain-language summary

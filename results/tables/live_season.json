@@ -1,0 +1,56 @@
+{
+  "first_issue": "2026-10-29T16:20:00+00:00",
+  "last_issue": "2026-12-14T23:50:00+00:00",
+  "live_end": "2026-12-15T00:00:00+00:00",
+  "days": 46.3,
+  "slots": 2224,
+  "live_issues": 2167,
+  "catchup_issues": 54,
+  "missing_issues": 3,
+  "live_forecasts": 13002,
+  "verified_live_forecasts": 12985,
+  "precipitation_episodes": [
+    4
+  ],
+  "without_precipitation_episodes": {
+    "1": {
+      "n": 2146,
+      "events": 31,
+      "CSI_lgbm": 0.5555555555555556,
+      "CSI_persistence": 0.55
+    },
+    "2": {
+      "n": 2144,
+      "events": 31,
+      "CSI_lgbm": 0.5,
+      "CSI_persistence": 0.37777777777777777
+    },
+    "3": {
+      "n": 2142,
+      "events": 31,
+      "CSI_lgbm": 0.39285714285714285,
+      "CSI_persistence": 0.2916666666666667
+    },
+    "4": {
+      "n": 2141,
+      "events": 31,
+      "CSI_lgbm": 0.3561643835616438,
+      "CSI_persistence": 0.16981132075471697
+    },
+    "5": {
+      "n": 2138,
+      "events": 31,
+      "CSI_lgbm": 0.275,
+      "CSI_persistence": 0.10714285714285714
+    },
+    "6": {
+      "n": 2136,
+      "events": 31,
+      "CSI_lgbm": 0.168141592920354,
+      "CSI_persistence": 0.06896551724137931
+    }
+  },
+  "fog_slots": 39,
+  "observed_slots": 2221,
+  "episodes": 5
+}

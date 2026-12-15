@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
 RAW_METAR = DATA / "raw" / "metar"
 RAW_TAF = DATA / "raw" / "taf"
+RAW_LIVE = DATA / "raw" / "live"     # reports of the real-time period (kept apart from the study archive)
 INTERIM = DATA / "interim"
 PROCESSED = DATA / "processed"
 MODELS = ROOT / "models"
@@ -59,6 +60,9 @@ TRAIN_END = "2019-07-01"      # exclusive
 VALID_END = "2022-07-01"      # exclusive -> validation = 3 fog seasons (2019/20..2021/22)
 TEST_END = "2026-07-01"       # exclusive -> test = 4 fog seasons (2022/23..2025/26)
 # Everything after TEST_END is the "operational" period used for the live evaluation.
+# The real-time record (logged since 2026-10-29 16:20 UTC) is reported up to LIVE_END
+# (exclusive, issue time); the deployed system keeps logging after it.
+LIVE_END = "2026-12-15T00:00:00+00:00"
 
 COLD_SEASON_MONTHS = [10, 11, 12, 1, 2, 3]
 

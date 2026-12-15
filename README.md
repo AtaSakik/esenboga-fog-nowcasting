@@ -18,7 +18,9 @@ presentation and a live web-based early-warning application.
 > (görüş < 1000 m) ve ILS kategorileri (RVR ≥ 550 m, 350–550 m, < 350 m) 1, 3 ve 6 saat önceden
 > tahmin edilmiştir. Altı aileden on üç teknik karşılaştırılmış; yöntemleri birleştiren topluluk genel
 > sıralamada birinci olmuş, 1 saatlik analog tahmin dışındaki tüm teknikler kalıcılığı anlamlı biçimde geçmiş, LightGBM 1 saatte
-> resmî METAR TREND tahminini CSI'da 0,106 farkla aşmıştır. TÜBİTAK 2209-A öneri taslağı
+> resmî METAR TREND tahminini CSI'da 0,106 farkla aşmıştır. 2026/27 sis sezonunun ilk 46 günlük gerçek zamanlı
+> kaydında sistem tahmin anlarının %99,9'unu kapsamış, beş düşük görüş olayının üçü için önceden uyarı vermiş ve
+> 2 saatten itibaren kalıcılıktan yüksek CSI'ya ulaşmıştır. TÜBİTAK 2209-A öneri taslağı
 > [`report/TUBITAK_2209A_Proje_Onerisi.pdf`](report/TUBITAK_2209A_Proje_Onerisi.pdf), herkes için sade
 > özet [`report/Herkes_Icin_Ozet.pdf`](report/Herkes_Icin_Ozet.pdf) dosyasındadır. Makalenin Türkçe sürümü
 > [`report/Esenboga_DusukGorus_Tahmini_IEEE_TR.pdf`](report/Esenboga_DusukGorus_Tahmini_IEEE_TR.pdf),
@@ -48,6 +50,32 @@ presentation and a live web-based early-warning application.
   solar cycle (28%) and boundary-layer memory (21%) take over — the physics of radiation fog.
 * The data set reproduces the published climatology: 819.5 fog hours in 2011–2020 (≈800 h in
   Koyuncu et al., 2022), 94.6% of fog in October–February, RVR ≤ 350 m in 55.5% of fog cases.
+
+## Real-time verification (first 46 days of the 2026/27 fog season)
+
+The deployed LightGBM has logged every forecast since 29 October 2026 and verified it against the METARs
+observed later. The record frozen on 15 December 2026 00 UTC (`LIVE_END` in `src/esenboga/config.py`,
+evaluated by `scripts/11_live_season.py`) covers 2 224 half-hourly issue times, 99.9% of them forecast
+(97.4% in real time, 2.4% by the catch-up mechanism), and five low-visibility episodes: four fogs, three of
+them CAT III (RVR 225–275 m), and one snowfall.
+
+| CSI (12 985 verified forecasts) | 1 h | 2 h | 3 h | 4 h | 5 h | 6 h |
+|---|---|---|---|---|---|---|
+| LightGBM (deployed) | 0.472 | **0.426** | **0.344** | **0.321** | **0.250** | **0.157** |
+| Persistence | **0.560** | 0.368 | 0.258 | 0.130 | 0.083 | 0.054 |
+| METAR TREND (prevailing) | 0.540 | 0.188 | – | – | – | – |
+
+* From 2 h on the model outscores persistence, and at 2 h it significantly beats the TREND
+  (ΔCSI = +0.24 [0.01, 0.50]); with only five episodes the differences from persistence are not yet significant.
+* At 1 h persistence leads, mainly because of a snowfall on 11 December (visibility 700–900 m for 4 h) that a
+  model trained mostly on radiation fog did not foresee; without it the 1-h CSI is 0.56 (model) vs 0.55 (persistence).
+* Once fog had formed it was tracked closely (23 of 24 observations of the CAT III fogs of 31 October and
+  11 December forecast 1 h ahead), and warnings preceded three of the five onsets by up to 6 h.
+* TAF (15 November–14 December, 17 low-visibility observations): the worst-case reading (TEMPO/PROB groups) caught all
+  of them at 1 h (CSI 0.45, FAR 0.55) and led at 3–6 h, helped by numerical models that foresaw the snowfall a day
+  ahead; its prevailing reading caught only two (CSI 0.09). The TAF and the ML nowcast are complementary.
+
+![Real-time record of the 2026/27 fog season](results/figures/en/live_season.png)
 
 ![Fog climate of LTAC](results/figures/en/climatology.png)
 ![Benchmark of the thirteen techniques](results/figures/en/benchmark.png)
@@ -89,7 +117,8 @@ pwsh ./run_all.ps1                                       # downloads, trains, ev
 Individual steps: `python scripts/01_prepare_data.py`, `python -m pytest tests`,
 `python scripts/02_train_tabular.py`, `python scripts/03_train_deep.py`, `python scripts/09_ensemble.py`,
 `python scripts/05_evaluate.py`, `python scripts/10_benchmark.py`, `python scripts/06_shap.py`,
-`python scripts/07_figures.py`, `python scripts/08_operational_replay.py`, `python report/build_paper.py`
+`python scripts/07_figures.py`, `python scripts/08_operational_replay.py`, `python scripts/11_live_season.py`,
+`python report/build_paper.py`
 and `python report/build_docs.py` (both require MS Word for the PDF export).
 
 ## Live dashboard (serverless, free)
@@ -127,10 +156,8 @@ rule that turns off scheduled workflows of public repositories after 60 days wit
 only the fallback, never the external trigger. To analyse the live record locally (e.g. at the end of the semester):
 
 ```bash
-git fetch origin live-data
-git show origin/live-data:live_predictions.sqlite > logs/live_predictions.sqlite   # Git Bash (binary-safe)
-python app/live_log.py --summary
-python scripts/08_operational_replay.py   # reads live-data itself; live and catch-up rows reported separately
+python scripts/11_live_season.py --refresh   # copies live-data to logs/, evaluates the record up to LIVE_END
+python app/live_log.py --summary            # quick summary of the whole log (all modes, no cut-off)
 ```
 
 ## Run the early-warning application locally

@@ -107,8 +107,22 @@ function card(s, x, y, w, h, fill) {
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: fill || HEX.lt2 },
     line: { color: fill || HEX.lt2 } });
 }
+// alternative text of every figure (pptxgenjs would otherwise store the local file path)
+const ALT = {
+  "app_screenshot.png": ["Web tabanlı erken uyarı uygulamasının ekran görüntüsü", "Screenshot of the web-based early-warning application"],
+  "architecture.png": ["Veri akışı ve sistem mimarisi", "Data flow and system architecture"],
+  "benchmark.png": ["On üç tekniğin PR-AUC, CSI ve SEDI karşılaştırması", "PR-AUC, CSI and SEDI of the thirteen techniques"],
+  "case_study.png": ["17–18 Aralık 2022 olayında gözlenen görüş ve sis olasılıkları", "Observed visibility and fog probabilities, 17–18 December 2022"],
+  "climatology.png": ["Esenboğa'nın sis iklimi, 2005–2026", "Fog climate of Esenboğa, 2005–2026"],
+  "live_season.png": ["Gerçek zamanlı kayıt: gözlenen görüş, düşük görüş olayları ve sis olasılıkları", "Real-time record: observed visibility, low-visibility episodes and fog probabilities"],
+  "rvr_confusion.png": ["ILS kategorisi tahminlerinin karışıklık matrisleri", "Confusion matrices of the ILS-category forecasts"],
+  "shap_dependence.png": ["SHAP bağımlılık grafikleri", "SHAP dependence plots"],
+  "shap_groups.png": ["Öngörü süresine göre sade etken gruplarının SHAP payları", "SHAP shares of the plain-language factor groups by lead time"],
+  "shap_waterfall.png": ["Tek bir tahminin SHAP açıklaması", "SHAP explanation of a single forecast"],
+};
+const alt = (file) => (ALT[file] ? ALT[file][tr ? 0 : 1] : file.replace(/\.png$/, ""));
 function image(s, file, x, y, w, h) {
-  s.addImage({ path: FIG(file), x, y, w, h });
+  s.addImage({ path: FIG(file), x, y, w, h, altText: alt(file) });
 }
 const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", legendFontFace: "+mn-lt",
   dataLabelFontFace: "+mn-lt", catAxisLabelFontSize: 12, valAxisLabelFontSize: 11, legendFontSize: 12,
@@ -127,7 +141,8 @@ newSection(tr ? "Giriş" : "Introduction");
       fill: { color: HEX.accent1, transparency: i * 18 }, line: { color: HEX.accent1, transparency: i * 18 },
       objectName: "approach-light-" + i });
   }
-  s.addImage({ path: FIG("app_screenshot.png"), x: 8.1, y: 1.0, w: 4.6, h: 4.47, objectName: "app-preview" });
+  s.addImage({ path: FIG("app_screenshot.png"), x: 8.1, y: 1.0, w: 4.6, h: 4.47, objectName: "app-preview",
+    altText: alt("app_screenshot.png") });
   s.addNotes(tr
     ? "Merhaba. Bu projede Ankara Esenboğa Havalimanı'nda sis ve düşük görüşü 1, 3 ve 6 saat önceden tahmin eden, kararlarını açıklayabilen ve canlı çalışan bir erken uyarı sistemi geliştirdim. Sunumda önce problemi, ardından veri ve yöntemi, sonra bulguları ve uygulamayı anlatacağım."
     : "Hello. In this project I built an early-warning system that nowcasts fog and low visibility at Ankara Esenboğa Airport 1, 3 and 6 hours ahead, explains its decisions and runs live. I will cover the problem, data and method, results and the application.");
@@ -299,8 +314,8 @@ newSection(tr ? "Bulgular" : "Results");
 }
 {
   const s = slide("CONTENT", tr ? "Resmî TREND tahminini de geçiyor" : "It also beats the official TREND forecast",
-    tr ? "METAR'a eklenen TREND, tahmincinin 2 saatlik resmî tahmini. Aynı test durumlarında TREND'in CSI değeri 0,62; kalıcılık 0,65; LightGBM ise 0,73. Fark 0,106 ve %95 güven aralığı 0,073 ile 0,138 arasında, yani anlamlı. Sağdaki grafik becerinin öngörü süresiyle düzgün azaldığını ve kalıcılıkla arasındaki farkın açıldığını gösteriyor. TAF için yalnızca son 30 günlük arşive erişebildim; o dönemde sis olmadığı için ne TAF ne de model yanlış alarm verdi."
-       : "TREND (the forecaster's official 2-h forecast) reaches CSI 0.62, persistence 0.65 and LightGBM 0.73 on identical cases: ΔCSI = 0.106 [0.073, 0.138]. Skill decays smoothly with lead time while the gap to persistence widens. In the 30-day TAF window no fog occurred and neither TAF nor the model raised a false alarm.");
+    tr ? "METAR'a eklenen TREND, tahmincinin 2 saatlik resmî tahmini. Aynı test durumlarında TREND'in CSI değeri 0,62; kalıcılık 0,65; LightGBM ise 0,73. Fark 0,106 ve %95 güven aralığı 0,073 ile 0,138 arasında, yani anlamlı. Sağdaki grafik becerinin öngörü süresiyle düzgün azaldığını ve kalıcılıkla arasındaki farkın açıldığını gösteriyor. TAF için yalnızca 30 günlük arşivlere erişebildim; sis sezonundaki pencerede TAF'ın TEMPO grupları, sayısal modellerin yardımıyla kar yağışını bir gün önceden gördü; bunu canlı doğrulama slaytında anlatıyorum."
+       : "TREND (the forecaster's official 2-h forecast) reaches CSI 0.62, persistence 0.65 and LightGBM 0.73 on identical cases: ΔCSI = 0.106 [0.073, 0.138]. Skill decays smoothly with lead time while the gap to persistence widens. Only 30-day TAF archives were available; in the fog-season window the TAF's TEMPO groups, guided by numerical models, foresaw a snowfall a day ahead (see the real-time slide).");
   const L = tr ? ["1 sa", "2 sa", "3 sa", "4 sa", "5 sa", "6 sa"] : ["1 h", "2 h", "3 h", "4 h", "5 h", "6 h"];
   s.addChart(pres.charts.LINE, [
     { name: "LightGBM", labels: L, values: [0.729, 0.544, 0.467, 0.384, 0.346, 0.297] },
@@ -371,8 +386,8 @@ newSection(tr ? "Bulgular" : "Results");
 newSection(tr ? "Uygulama ve sonuç" : "Application and conclusion");
 {
   const s = slide("CONTENT", tr ? "Canlı erken uyarı uygulaması" : "Live early-warning application",
-    tr ? "Uygulama her on dakikada son METAR'ları çekiyor, aynı işlem hattından geçiriyor ve 1–6 saat için olasılık, ILS görünümü, uyarı seviyesi ve SHAP açıklamaları gösteriyor. Her tahmin veritabanına kaydedilip geçerlilik saati gelince otomatik doğrulanıyor. Eşdeğerlik testinde 240 karşılaştırmada fark sıfır. Temmuz–Ekim 2026 yeniden oynatmasında sis yoktu ve sistem tek bir yanlış alarm vermedi; canlı kayıt dönem boyunca sürüyor."
-       : "Every 10 minutes the app fetches the latest METARs, runs the same pipeline and shows 1–6 h probabilities, the ILS outlook, an alert level and SHAP explanations. Every forecast is logged and verified automatically. Parity test: zero difference in 240 comparisons. July–October 2026 replay: no fog and not a single false alarm.");
+    tr ? "Uygulama her on dakikada son METAR'ları çekiyor, aynı işlem hattından geçiriyor ve 1–6 saat için olasılık, ILS görünümü, uyarı seviyesi ve SHAP açıklamaları gösteriyor. Her tahmin veritabanına kaydedilip geçerlilik saati gelince otomatik doğrulanıyor. Eşdeğerlik testinde 240 karşılaştırmada fark sıfır. Temmuz–Ekim 2026 yeniden oynatmasında sis yoktu ve sistem tek bir yanlış alarm vermedi. 29 Ekim'den beri her tahmin gerçek zamanlı kaydediliyor; sonuçlarını bir sonraki slaytta gösteriyorum."
+       : "Every 10 minutes the app fetches the latest METARs, runs the same pipeline and shows 1–6 h probabilities, the ILS outlook, an alert level and SHAP explanations. Every forecast is logged and verified automatically. Parity test: zero difference in 240 comparisons. July–October 2026 replay: no fog and not a single false alarm. Since 29 October every forecast has been logged in real time; the next slide shows the results.");
   image(s, "app_screenshot.png", 0.6, 1.3, 5.75, 5.58);
   bullets(s, tr ? ["Her 10 dakikada canlı METAR (NOAA AWC, yedek IEM)", "Eğitimle birebir aynı işlem hattı: eşdeğerlik testinde fark 0,0",
                    "Kademeli uyarı: yeşil / sarı (izleme) / turuncu / kırmızı", "SHAP tabanlı etkenler, herkesin anlayacağı sade Türkçeyle",
@@ -383,9 +398,18 @@ newSection(tr ? "Uygulama ve sonuç" : "Application and conclusion");
     6.75, 1.45, 5.95, 5.3, 17);
 }
 {
+  const s = slide("CONTENT", tr ? "Gerçek zamanlı doğrulama: ilk 46 gün" : "Real-time verification: the first 46 days",
+    tr ? "Sistem 29 Ekim'den beri gerçek zamanlı çalışıyor; 15 Aralık'ta dondurduğum kayıt 46 günü kapsıyor. 2 224 yarım saatlik tahmin anının yüzde 99,9'u kapsandı, yalnızca 3'ü kayboldu. Bu dönemde beş düşük görüş olayı yaşandı: dördü sis, üçü CAT III gerektiren yoğunlukta, biri de kar yağışı. Model sisleri oluştuktan sonra çok iyi izledi; 2 ve 5 numaralı olaylarda 24 gözlemin 23'ünü 1 saat önceden bildi ve üç olayın başlangıcından önce 6 saate varan sürelerle uyarı verdi. 2 saatten itibaren kalıcılıktan daha iyi: 3 saatte CSI 0,34'e karşı 0,26. 1 saatte ise kalıcılık önde; ana neden, sis için eğitilmiş modelin 11 Aralık'taki kar yağışını görememesi. Bu olay çıkarılınca 1 saatte ikisi eşit. Yalnızca beş olay olduğu için farklar henüz anlamlı değil; bunu da açıkça raporladım. Tahminciler ise sayısal modellerin yardımıyla bu kar yağışını TAF'ta bir gün önceden bildirmişti; yani TAF ile makine öğrenmesi birbirini tamamlıyor."
+       : "The system has run in real time since 29 October; the record frozen on 15 December covers 46 days. 99.9% of the 2,224 half-hourly issue times were covered and only 3 were lost. Five low-visibility episodes occurred: four fogs, three of them CAT III, and one snowfall. Once fog had formed the model tracked it closely (23 of 24 observations of episodes 2 and 5 forecast 1 h ahead) and it warned ahead of three onsets, by up to 6 h. From 2 h on it beats persistence (CSI 0.34 vs 0.26 at 3 h). At 1 h persistence leads, mainly because the fog-trained model could not see the snowfall of 11 December; without it the two are equal at 1 h. With five episodes the differences are not yet significant, and I report that openly. The forecasters, helped by numerical models, had announced this snowfall in the TAF a day ahead, so the TAF and the ML nowcast are complementary.");
+  image(s, "live_season.png", 0.6, 1.3, 8.35, 5.3);
+  stat(s, 9.3, 1.35, 3.4, tr ? "%99,9" : "99.9%", tr ? "tahmin anlarının kapsanma oranı (46 gün)" : "of issue times covered (46 days)", { size: 36, lh: 0.55 });
+  stat(s, 9.3, 2.95, 3.4, tr ? "3 / 5 olay" : "3 of 5", tr ? "başlangıçtan önce uyarı (6 saate kadar)" : "episodes warned before onset (up to 6 h)", { size: 36, color: C.accent4, lh: 0.55 });
+  stat(s, 9.3, 4.55, 3.4, tr ? "0,34 / 0,26" : "0.34 / 0.26", tr ? "3 saatte CSI: model / kalıcılık; 1 saatte kalıcılık önde (kar olayı)" : "CSI at 3 h, model / persistence; persistence leads at 1 h (snowfall)", { size: 36, color: C.accent2, lh: 0.8 });
+}
+{
   const s = slide("CLOSING_DARK", tr ? "Sonuç" : "Conclusion",
-    tr ? "Özetle: Esenboğa için ilk makine öğrenmesi tabanlı sis tahmin sistemini geliştirdim ve 13 tekniği aynı kurallarla karşılaştırdım. Yöntemleri birleştiren topluluk birinci; yöntemler kalıcılığı ve resmî TREND tahminini geçiyor, sis fiziğiyle tutarlı ve sistem canlı çalışıyor. Bu çalışmayı TÜBİTAK 2209-A önerisine dönüştürdüm: diğer havalimanları, sayısal tahmin verisi ve bir kış boyunca canlı doğrulama. Veri, kod ve uygulama GitHub'da açık. Teşekkürler; sorularınızı alabilirim."
-       : "In summary: the first ML fog nowcast for Esenboğa and a benchmark of 13 techniques under one protocol. The ensemble ranks first; the techniques beat persistence and the official TREND, are physically consistent and run live. The work is now a TÜBİTAK 2209-A proposal: other airports, NWP predictors and a full winter of live verification. Thank you — questions are welcome.");
+    tr ? "Özetle: Esenboğa için ilk makine öğrenmesi tabanlı sis tahmin sistemini geliştirdim ve 13 tekniği aynı kurallarla karşılaştırdım. Yöntemleri birleştiren topluluk birinci; yöntemler kalıcılığı ve resmî TREND tahminini geçiyor, sis fiziğiyle tutarlı ve sistem canlı çalışıyor; ilk 46 günlük gerçek zamanlı kayıtta beş olayın üçünü önceden haber verdi. Bu çalışmayı TÜBİTAK 2209-A önerisine dönüştürdüm: diğer havalimanları, sayısal tahmin verisi ve bir kış boyunca canlı doğrulama. Veri, kod ve uygulama GitHub'da açık. Teşekkürler; sorularınızı alabilirim."
+       : "In summary: the first ML fog nowcast for Esenboğa and a benchmark of 13 techniques under one protocol. The ensemble ranks first; the techniques beat persistence and the official TREND, are physically consistent and run live; in the first 46 days of real-time operation the system warned ahead of three of five episodes. The work is now a TÜBİTAK 2209-A proposal: other airports, NWP predictors and a full winter of live verification. Thank you — questions are welcome.");
   const pts = tr ? [["0,73 / 0,47 / 0,34", "en iyi CSI (1/3/6 sa); kalıcılık 0,65 / 0,32 / 0,13"],
                     ["+0,106 CSI", "1 saatte resmî METAR TREND tahminine göre (anlamlı)"],
                     ["13 teknik", "topluluk birinci; EBM 1 saatte en iyiyle aynı ve saydam"]]
@@ -398,8 +422,8 @@ newSection(tr ? "Uygulama ve sonuç" : "Application and conclusion");
     s.addText(l, { x, y: 2.35, w: 3.8, h: 0.9, fontSize: 15, color: HEX.lt2, margin: 0, valign: "top", isTextBox: true });
   });
   s.addText(tr ? "Gelecek çalışmalar" : "Future work", { x: 0.6, y: 3.65, w: 6, h: 0.5, fontFace: "Cambria", fontSize: 20, bold: true, color: C.background1, margin: 0, isTextBox: true });
-  s.addText((tr ? ["Sayısal hava tahmini, uydu ve seilometre öznitelikleri ile başlangıç tespiti", "Tam sis sezonlarında TAF karşılaştırması (canlı kayıt)", "Diğer Türk havalimanlarına aktarım (TÜBİTAK 2209-A önerisi)"]
-                : ["NWP, satellite and ceilometer predictors for onset detection", "Full-season TAF comparison (live log)", "Transfer to other Turkish airports (TÜBİTAK 2209-A proposal)"])
+  s.addText((tr ? ["Sayısal hava tahmini, uydu ve seilometre öznitelikleri ile başlangıç tespiti", "Kar gibi yağışa bağlı düşük görüş; tüm sezon boyunca canlı ve TAF doğrulaması", "Diğer Türk havalimanlarına aktarım (TÜBİTAK 2209-A önerisi)"]
+                : ["NWP, satellite and ceilometer predictors for onset detection", "Precipitation-driven low visibility (snow); full-season live and TAF verification", "Transfer to other Turkish airports (TÜBİTAK 2209-A proposal)"])
               .map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1 } })),
     { x: 0.6, y: 4.2, w: 7.6, h: 1.6, fontSize: 16, color: HEX.lt2, paraSpaceAfter: 6, margin: 0.05, valign: "top", isTextBox: true });
   s.addText("github.com/AtaSakik/esenboga-fog-nowcasting", { x: 0.6, y: 6.25, w: 8, h: 0.45, fontSize: 16, color: C.accent1, margin: 0, isTextBox: true,

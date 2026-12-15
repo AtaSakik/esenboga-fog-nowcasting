@@ -22,7 +22,7 @@ NAMES = {
            "xgb": "XGBoost", "lgbm": "LightGBM", "cat": "CatBoost", "ebm": "EBM", "mlp": "MLP",
            "gru": "GRU", "lstm": "LSTM", "tcn": "TCN", "transformer": "Transformer",
            "ens": "Ensemble", "persistence": "Persistence", "expert_rule": "Forecaster's rule",
-           "trend": "TREND (prevailing)",
+           "trend": "TREND (prevailing)", "lgbm_watch": "LightGBM (watch, τ/2)",
            "trend_prev": "TREND (prevailing)", "trend_worst": "TREND (worst case)",
            "taf_prev": "TAF (prevailing)", "taf_worst": "TAF (worst case)",
            "climatology": "Climatology"},
@@ -30,7 +30,7 @@ NAMES = {
            "xgb": "XGBoost", "lgbm": "LightGBM", "cat": "CatBoost", "ebm": "EBM", "mlp": "MLP",
            "gru": "GRU", "lstm": "LSTM", "tcn": "TCN", "transformer": "Transformer",
            "ens": "Topluluk", "persistence": "Kalıcılık", "expert_rule": "Tahminci kuralı",
-           "trend": "TREND (hâkim)",
+           "trend": "TREND (hâkim)", "lgbm_watch": "LightGBM (izleme, τ/2)",
            "trend_prev": "TREND (hâkim)", "trend_worst": "TREND (en kötü)",
            "taf_prev": "TAF (hâkim)", "taf_worst": "TAF (en kötü)",
            "climatology": "Klimatoloji"},
@@ -260,16 +260,17 @@ def trend_table(lang):
 
 
 def taf_table(lang):
-    p = TABLES / "taf_comparison.csv"
+    live_p = TABLES / "live_taf.csv"          # real-time record inside the newest AWC window (fog season)
+    p = live_p if live_p.exists() and live_p.stat().st_size > 5 else TABLES / "taf_comparison.csv"
     tf = pd.read_csv(p) if p.exists() and p.stat().st_size > 5 else pd.DataFrame()
     rows = []
     if len(tf):
-        for h in sorted(tf.h.unique()):
+        for h in [h for h in sorted(tf.h.unique()) if h in HORIZONS]:
             d = tf[tf.h == h]
             part = "test" if (d.split == "test").any() else "live"
             d = d[d.split == part]
             block = []
-            for m in leaders() + ["persistence", "taf_prev", "taf_worst"]:
+            for m in leaders() + ["lgbm_watch", "persistence", "taf_prev", "taf_worst"]:
                 r = d[d.forecast == m]
                 if len(r):
                     r = r.iloc[0]
@@ -279,12 +280,22 @@ def taf_table(lang):
             block = _bold_best(block, ["POD", "FAR", "CSI"], [True, False, True])
             for k, b in enumerate(block):
                 rows.append([b["h"] if k == 0 else "", b["m"], b["n"], b["e"], b["POD"], b["FAR"], b["CSI"]])
-    return {"title": L(lang, "ML versus the official TAF (forecasts issued before t)",
-                       "ML ile resmî TAF'ın karşılaştırılması (t anından önce yayımlanan tahminler)"),
+    window = ""
+    if "first" in tf and len(tf):
+        a, b = pd.Timestamp(tf["first"].min()), pd.Timestamp(tf["last"].max())
+        window = (f", {a.day} {MON[lang][a.month - 1]}–{b.day} {MON[lang][b.month - 1]} {b.year}")
+    return {"title": L(lang, f"Real-time LightGBM versus the official TAF{window}",
+                       f"Gerçek zamanlı LightGBM ile resmî TAF'ın karşılaştırılması{window}"),
             "header": [[L(lang, "Lead", "Süre"), L(lang, "Forecast", "Tahmin"), "n", L(lang, "Fog", "Sis"),
                         "POD", "FAR", "CSI"]],
             "rows": rows or [["–", L(lang, "no TAF data", "TAF verisi yok"), "", "", "", "", ""]],
-            "widths": [0.4, 1.2, 0.5, 0.4, 0.5, 0.5, 0.5], "left_cols": 2}
+            "widths": [0.4, 1.2, 0.5, 0.4, 0.5, 0.5, 0.5], "left_cols": 2,
+            "notes": L(lang, "TAF in force at the issue time t (issued before t). Prevailing: base, FM and completed "
+                             "BECMG conditions; worst case: also the lower end of BECMG changes in progress and of "
+                             "TEMPO/PROB groups.",
+                       "t tahmin anında yürürlükte olan (t'den önce yayımlanmış) TAF. Hâkim: ana koşullar, FM ve "
+                       "tamamlanmış BECMG değişiklikleri; en kötü durum: ayrıca süren BECMG değişikliklerinin ve "
+                       "TEMPO/PROB gruplarının alt sınırı.")}
 
 
 SHORT = {"en": {"lr": "LR", "rf": "RF", "xgb": "XGBoost", "lgbm": "LightGBM", "gru": "GRU",
@@ -399,30 +410,122 @@ def hyperparams(lang):
             "rows": rows, "widths": [0.7, 0.45, 2.8], "left_cols": 3}
 
 
+MON = {"en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+       "tr": ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]}
+MONTH = {"en": ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+                "October", "November", "December"],
+         "tr": ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim",
+                "Kasım", "Aralık"]}
+
+
+def _lead(h, lang):
+    return f"{h} h" if lang == "en" else f"{h} sa"
+
+
+def _signed(x, d=2):
+    if x is None or pd.isna(x):
+        return "–"
+    return ("−" if x < 0 else "+") + f"{abs(x):.{d}f}"
+
+
+def _delta(r, lang, d=2):
+    """CSI difference with its 95 % interval, e.g. +0.09 [−0.05, +0.21]."""
+    if pd.isna(r.dCSI):
+        return "–"
+    sep = ";" if lang == "tr" else ","
+    return f"{_signed(r.dCSI, d)} [{_signed(r.dCSI_lo, d)}{sep} {_signed(r.dCSI_hi, d)}]"
+
+
+def _date(t, lang, time=False):
+    t = pd.Timestamp(t)
+    out = f"{t.day} {MONTH[lang][t.month - 1]} {t.year}"
+    return out + (f" {t:%H:%M} UTC" if time else "")
+
+
 def live(lang):
-    p = TABLES / "operational.csv"
+    p = TABLES / "live_season.csv"
+    if not p.exists():
+        return {"title": "–", "header": [["–"]], "rows": [["–"]]}
+    d = pd.read_csv(p)
+    info = json.loads((TABLES / "live_season.json").read_text())
     rows = []
-    if p.exists():
-        d = pd.read_csv(p)
-        for r in d.itertuples():
-            period = r.period.replace("replay", L(lang, "replay", "yeniden oynatma")).replace(
-                "live", L(lang, "live", "canlı")).replace("catch-up", L(lang, "catch-up", "sonradan hesaplanan"))
-            rows.append([period, f"{r.h} h" if lang == "en" else f"{r.h} sa", num(r.n), num(r.events),
-                         num(r.warnings), f(r.POD), f(r.FAR), f(r.Brier, 4)])
-    return {"title": L(lang, "Operational verification after the test period",
-                       "Test dönemi sonrası operasyonel doğrulama"),
-            "header": [[L(lang, "Period", "Dönem"), L(lang, "Lead", "Süre"), "n", L(lang, "Fog", "Sis"),
-                        L(lang, "Warnings", "Uyarı"), "POD", "FAR", "BS"]],
-            "rows": rows or [["–"] * 8], "widths": [1.25, 0.4, 0.5, 0.35, 0.5, 0.4, 0.4, 0.5],
-            "left_cols": 1,
-            "notes": L(lang, "Replay: archived METARs processed with the web-application code; live: forecasts logged "
-                             "by the running application and verified automatically; catch-up: forecasts for issue times "
-                             "skipped by the scheduler, computed in the next run from the reports observed up to that time "
-                             "(later corrections included).",
-                       "Yeniden oynatma: arşiv METAR'ları web uygulamasının koduyla işlenmiştir; canlı: çalışan uygulamanın "
-                       "kaydettiği ve otomatik doğruladığı tahminler; sonradan hesaplanan: zamanlayıcının atladığı tahmin "
-                       "anlarına ait, bir sonraki çalıştırmada o ana kadar gözlenmiş rasatlarla (sonradan yayımlanan "
-                       "düzeltmeler dahil) hesaplanan tahminler.")}
+    for h in sorted(d.h.unique()):
+        block = []
+        for m in ("lgbm", "persistence", "trend_prev"):
+            r = d[(d.h == h) & (d.forecast == m)]
+            if not len(r):
+                continue
+            r = r.iloc[0]
+            block.append({"m": NAMES[lang][m], "POD": f(r.POD), "FAR": f(r.FAR), "CSI": f(r.CSI),
+                          "d": "–" if m == "lgbm" else _delta(r, lang)})
+        block = _bold_best(block, ["POD", "FAR", "CSI"], [True, False, True])
+        for k, b in enumerate(block):
+            rows.append([_lead(h, lang) if k == 0 else "", b["m"], b["POD"], b["FAR"], b["CSI"], b["d"]])
+    m = d[d.forecast == "lgbm"]
+    first, last = pd.Timestamp(info["first_issue"]), pd.Timestamp(info["last_issue"])
+    return {"title": L(lang, f"Real-time verification of the deployed LightGBM, {first.day} {MONTH['en'][first.month - 1]}"
+                             f"–{last.day} {MONTH['en'][last.month - 1]} {last.year}",
+                       f"Hizmetteki LightGBM'in gerçek zamanlı doğrulaması, {first.day} {MONTH['tr'][first.month - 1]}"
+                       f"–{last.day} {MONTH['tr'][last.month - 1]} {last.year}"),
+            "header": [[L(lang, "Lead", "Süre"), L(lang, "Forecast", "Tahmin"), "POD", "FAR", "CSI",
+                        L(lang, "ΔCSI [95% CI]", "ΔCSI [%95 GA]")]],
+            "rows": rows, "widths": [0.34, 0.95, 0.42, 0.42, 0.42, 0.95], "left_cols": 2,
+            "notes": L(lang,
+                       f"LightGBM forecasts issued in real time from {_date(first, 'en', True)} to "
+                       f"{_date(last, 'en', True)} and verified automatically against the METARs observed later "
+                       f"({num(m.n.min())}–{num(m.n.max())} cases per lead time; {info['fog_slots']} half-hourly "
+                       f"observations below 1000 m in {info['episodes']} episodes). TREND: prevailing reading of the "
+                       "2-h METAR TREND (1–2 h only). ΔCSI: LightGBM minus the reference on identical cases, with "
+                       "day-block bootstrap 95% intervals.",
+                       f"{_date(first, 'tr', True)} ile {_date(last, 'tr', True)} arasında gerçek zamanlı yayımlanan "
+                       "ve sonradan gözlenen METAR'larla otomatik doğrulanan LightGBM tahminleri (öngörü süresi başına "
+                       f"{num(m.n.min())}–{num(m.n.max())} durum; {info['episodes']} olayda 1000 m'nin altında "
+                       f"{info['fog_slots']} yarım saatlik gözlem). TREND: 2 saatlik METAR TREND tahmininin hâkim "
+                       "okuması (yalnızca 1–2 sa). ΔCSI: aynı durumlarda LightGBM eksi referans; köşeli parantezde "
+                       "gün-blok bootstrap %95 güven aralığı (GA).")}
+
+
+def _leads(v, lang):
+    """'1 3 4 5 6' -> '1, 3–6' (runs of consecutive lead times as ranges)."""
+    if not isinstance(v, str) or not v.strip():
+        return "–"
+    hs, out, k = sorted(int(x) for x in v.split()), [], 0
+    while k < len(hs):
+        e = k
+        while e + 1 < len(hs) and hs[e + 1] == hs[e] + 1:
+            e += 1
+        out.append(str(hs[k]) if e == k else f"{hs[k]}–{hs[e]}")
+        k = e + 1
+    return ", ".join(out)
+
+
+def live_episodes(lang):
+    p = TABLES / "live_episodes.csv"
+    if not p.exists():
+        return {"title": "–", "header": [["–"]], "rows": [["–"]]}
+    e = pd.read_csv(p, parse_dates=["onset", "last_fog"], dtype={"warned_leads": str, "watched_leads": str})
+    rows = []
+    for r in e.itertuples():
+        t = r.onset
+        rvr = num(r.min_rvr) if r.min_rvr < 2000 else "–"
+        rows.append([str(r.episode), f"{t.day} {MON[lang][t.month - 1]} {t:%H:%M}", f(r.span_h, 1), r.weather,
+                     f"{num(r.min_vis)} / {rvr}", r.category, _leads(r.warned_leads, lang),
+                     _leads(r.watched_leads, lang), f"{r.hits_1h}/{r.forecasts_1h}"])
+    return {"title": L(lang, "Low-visibility episodes in the real-time record",
+                       "Gerçek zamanlı kayıttaki düşük görüş olayları"),
+            "header": [["#", L(lang, "Onset (UTC)", "Başlangıç (UTC)"), L(lang, "Span (h)", "Süre (sa)"),
+                        L(lang, "Wx", "Hava"), L(lang, "Min. VIS / RVR (m)", "Görüş / RVR (m)"), "ILS",
+                        L(lang, "Warn. (h)", "Uyarı (sa)"), L(lang, "Watch (h)", "İzleme (sa)"),
+                        L(lang, "1-h hits", "1 sa isabet")]],
+            "rows": rows, "widths": [0.15, 0.66, 0.33, 0.33, 0.55, 0.45, 0.37, 0.37, 0.36], "left_cols": 2,
+            "notes": L(lang, "Onset: visibility below 1000 m after at least 2 h above it. Wx: present weather in "
+                             "the reports (FG fog, SN snow). Warn./watch: lead times (hours before the onset) whose forecast "
+                             "valid at the onset reached the threshold τ (warning) or τ/2 (watch). 1-h hits: low-visibility "
+                             "observations of the episode forecast 1 h ahead.",
+                       "Başlangıç: en az 2 saat 1000 m'nin üzerinde kalan görüşün bu değerin altına inmesi. Görüş / RVR: olaydaki en düşük değerler. Hava: "
+                       "rasatlardaki hava olayı (FG sis, SN kar). Uyarı/izleme: başlangıç anı için yayımlanan tahmini τ "
+                       "eşiğine (uyarı) veya τ/2'ye (izleme) ulaşan öngörü süreleri (başlangıçtan kaç saat önce). 1 sa isabet: olaydaki düşük görüş "
+                       "gözlemlerinden 1 saat önceden doğru tahmin edilenler.")}
 
 
 FAMILY = {"en": {"linear": "linear", "analog": "analog", "trees": "trees", "glass-box": "glass box",
@@ -506,7 +609,8 @@ def cost(lang):
 BUILDERS = {"data_summary": data_summary, "splits": splits, "features": features,
             "main_results": main_results, "bootstrap_ci": bootstrap_ci, "trend": trend_table,
             "taf": taf_table, "rvr": rvr_table, "imbalance": imbalance, "per_season": per_season,
-            "hyperparams": hyperparams, "live": live, "benchmark": benchmark, "cost": cost}
+            "hyperparams": hyperparams, "live": live, "live_episodes": live_episodes,
+            "benchmark": benchmark, "cost": cost}
 
 
 def build(key: str, lang: str) -> dict:
