@@ -36,6 +36,8 @@ import tables as T  # noqa: E402
 
 TEMPLATE = ROOT / "Transactions-template-and-instructions-on-how-to-create-your-article-formatted.docx"
 MML2OMML = Path(r"C:\Program Files\Microsoft Office\root\Office16\MML2OMML.XSL")
+# Equations already converted with Office's stylesheet, for computers without Office.
+SAVED_EQUATIONS = ROOT / "report" / "equations_omml.json"
 FIG_DIR = ROOT / "results" / "figures"
 OUT_DIR = ROOT / "report"
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV",
@@ -108,15 +110,26 @@ def _fix_nary(root: etree._Element) -> None:
 
 
 def omml_from_latex(latex: str, xslt) -> etree._Element | None:
+    saved = (json.loads(SAVED_EQUATIONS.read_text(encoding="utf-8"))
+             if SAVED_EQUATIONS.exists() else {})
+    if xslt is None:
+        if latex not in saved:
+            raise SystemExit(f"This equation has to be converted once on a computer with Office: {latex}")
+        return etree.fromstring(saved[latex])
     try:
         mml = latex_to_mathml(latex)
         res = xslt(etree.fromstring(mml.encode("utf-8")))
         root = res.getroot()
         _fix_nary(root)
-        return root
     except Exception as exc:  # fall back to plain text when conversion fails
         print("equation conversion failed:", latex, exc)
         return None
+    omml = etree.tostring(root, encoding="unicode")
+    if saved.get(latex) != omml:
+        saved[latex] = omml
+        SAVED_EQUATIONS.write_text(json.dumps(saved, ensure_ascii=False, indent=1, sort_keys=True)
+                                   + "\n", encoding="utf-8", newline="\n")
+    return root
 
 
 def png_width_in(path: Path, dpi: float = 400.0) -> float:
@@ -424,7 +437,7 @@ class Paper:
         p = self.doc.add_paragraph()
         copy_ppr(p, self.proto["equation"])
         p.add_run().add_tab()
-        om = omml_from_latex(latex, self.xslt) if self.xslt is not None else None
+        om = omml_from_latex(latex, self.xslt)
         if om is not None:
             p._p.append(om)
         else:
