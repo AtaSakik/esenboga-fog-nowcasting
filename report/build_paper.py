@@ -19,6 +19,7 @@ import re
 import shutil
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import docx
@@ -566,24 +567,24 @@ class Paper:
     def _table_borders(tbl, n_header: int, rules: list[int]):
         tblPr = tbl._tbl.tblPr
         borders = OxmlElement("w:tblBorders")
-        for edge, sz in (("top", "8"), ("bottom", "8")):
+        for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
             el = OxmlElement(f"w:{edge}")
-            el.set(qn("w:val"), "single")
-            el.set(qn("w:sz"), sz)
-            el.set(qn("w:color"), "000000")
+            if edge in ("top", "bottom"):
+                el.set(qn("w:val"), "single")
+                el.set(qn("w:sz"), "8")
+                el.set(qn("w:color"), "000000")
+            else:
+                el.set(qn("w:val"), "nil")
             borders.append(el)
-        for edge in ("left", "right", "insideH", "insideV"):
-            el = OxmlElement(f"w:{edge}")
-            el.set(qn("w:val"), "nil")
-            borders.append(el)
-        tblPr.append(borders)
+        # the schema fixes the order in tblPr: borders, layout, cell margins, look
+        tblPr.find(qn("w:tblLayout")).addprevious(borders)
         mar = OxmlElement("w:tblCellMar")
         for edge in ("left", "right"):
             el = OxmlElement(f"w:{edge}")
             el.set(qn("w:w"), "45")
             el.set(qn("w:type"), "dxa")
             mar.append(el)
-        tblPr.append(mar)
+        tblPr.find(qn("w:tblLook")).addprevious(mar)
         for i, row in enumerate(tbl.rows):
             if i == n_header - 1 or i in rules:
                 for cell in row.cells:
@@ -631,6 +632,13 @@ class Paper:
         cp.last_modified_by = "Ata Sakik"
         cp.subject = "YMH453 Machine Learning term project"
         cp.keywords = self.meta["keywords"]
+        cp.created = cp.modified = datetime.now(timezone.utc).replace(microsecond=0, tzinfo=None)
+        cp.revision = 1
+        # sample images, links and an equation object of the template that the paper does not use
+        used = set(re.findall(r'r:(?:id|embed|link|pict)="([^"]+)"', etree.tostring(self.doc.element, encoding="unicode")))
+        for rid, rel in list(self.doc.part.rels.items()):
+            if rel.reltype.rsplit("/", 1)[-1] in ("image", "oleObject", "hyperlink") and rid not in used:
+                del self.doc.part.rels[rid]
         self.doc.save(path)
 
 
