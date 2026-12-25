@@ -184,6 +184,11 @@ def localize_tr(text: str) -> str:
     return re.sub(r"(\d+(?:,\d+)?)%", r"%\1", text)
 
 
+# a number is not separated from its unit or digit group, nor a label from its number, at a line end
+KEEP_TOGETHER = re.compile(r"(?<=\d) (?=\d{3}(?!\d))|(?<=\d) (?=(?:h|min|m|km|kt|s|sa|dk|°C)(?![\w-]))"
+                           r"|(?<=\bTable) (?=[IVX])|(?<=\bTablo) (?=[IVX])|(?<=\bFig\.) (?=\d)|(?<=\bŞekil) (?=\d)")
+
+
 # ============================================================================ document
 class Paper:
     def __init__(self, lang: str, meta: dict):
@@ -228,6 +233,7 @@ class Paper:
         ap = self._new_par_before(self.sec_break, self.proto["authors"])
         r = ap.add_run(m["authors"])
         set_run_fmt(r, size=11)
+        ap.paragraph_format.space_after = Pt(10)
         del blank
         # abstract & index terms (two-column section, after the footnote paragraph)
         p = self.doc.add_paragraph()
@@ -310,12 +316,13 @@ class Paper:
                 continue
             if tok.startswith("**"):
                 set_run_fmt(par.add_run(tok[2:-2]), bold=True, size=size)
-            elif tok.startswith("*"):
+            elif len(tok) > 2 and tok.startswith("*") and tok.endswith("*"):  # a lone * is a footnote mark
                 set_run_fmt(par.add_run(tok[1:-1]), italic=True, size=size, bold=bold)
             elif tok.startswith("$"):
                 self._inline_math(par, tok[1:-1], size, bold)
             else:
-                set_run_fmt(par.add_run(tok), size=size, bold=bold, italic=italic_all or None)
+                set_run_fmt(par.add_run(KEEP_TOGETHER.sub("\u00a0", tok)), size=size, bold=bold,
+                            italic=italic_all or None)
 
     def _inline_math(self, par, s: str, size, bold):
         s = s.replace(r"\,", "\u2009").replace(r"\;", " ").replace(r"\ ", " ")
@@ -479,9 +486,10 @@ class Paper:
             self.section_break(2)
         p = self.doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.first_line_indent = Pt(0)
         p.paragraph_format.space_before = Pt(6)
         p.paragraph_format.keep_with_next = True
-        width = min(png_width_in(path), 7.0 if span == "page" else 3.45)
+        width = min(png_width_in(path), 7.0 if span == "page" else 3.3)
         p.add_run().add_picture(str(path), width=Inches(width))
         c = self.doc.add_paragraph(style="Figure Caption")
         c.paragraph_format.space_after = Pt(8)
@@ -540,6 +548,7 @@ class Paper:
                     self.inline(cp, text, size=fsize,
                                 bold=True if (bold or i < len(spec["header"])) else None)
         for j, w in enumerate(widths):
+            tbl.columns[j].width = Inches(w)      # table grid: LibreOffice ignores the cell widths
             for cell in tbl.columns[j].cells:
                 cell.width = Inches(w)
         for row in tbl.rows:                      # never split a row across columns or pages

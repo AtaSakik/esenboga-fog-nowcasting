@@ -61,6 +61,25 @@ DOIS = {
     "ferro2011": "10.1175/WAF-D-10-05030.1",
     "richardson2000": "10.1002/qj.49712656313",
     "hollmann2025": "10.1038/s41586-024-08328-6",
+    "koyuncu2022": "10.1002/joc.7728",
+    "dalmau2025": "10.59490/ejtir.2025.25.1.7487",
+    "alves2025": "10.1088/2515-7620/addea9",
+    "salcedo2025": "10.3390/atmos16091073",
+    "hersbach2020": "10.1002/qj.3803",
+    "oguz2019": "10.31590/ejosat.452598",
+    "deniz2024": "10.47495/okufbed.1321553",
+    "baltaci2022": "10.1002/joc.7823",
+    "vislocky1997": "10.1175/1520-0434(1997)012<0031:AAOBSF>2.0.CO;2",
+    "leyton2003": "10.1175/1520-0434(2003)018<0891:SPFOCA>2.0.CO;2",
+    "pasini2001": "10.1029/2001JD900134",
+    "boneh2015": "10.1175/WAF-D-15-0005.1",
+    "cornejo2017": "10.1007/s10546-017-0276-8",
+    "miao2020": "10.1016/j.neucom.2019.12.129",
+    "vorndran2022": "10.1175/AIES-D-21-0006.1",
+    "schutz2024": "10.1002/qj.4619",
+    "pelaez2023": "10.1016/j.neucom.2023.126435",
+    "roquelaure2009": "10.1175/2008WAF2222124.1",
+    "bartok2022": "10.3390/atmos13101684",
 }
 UA = "Mozilla/5.0 (reference verification script)"
 MONTHS = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."]
@@ -69,12 +88,16 @@ MONTHS = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sep.",
 def fetch(doi: str) -> dict | None:
     url = "https://api.crossref.org/works/" + urllib.parse.quote(doi, safe="/:()<>;.,")
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    try:
-        with urllib.request.urlopen(req, timeout=40) as r:
-            return json.loads(r.read().decode("utf-8"))["message"]
-    except Exception as exc:  # report and continue
-        print("FAILED", doi, exc)
-        return None
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return json.loads(r.read().decode("utf-8"))["message"]
+        except Exception as exc:  # the registry limits the request rate; wait, then report and continue
+            if attempt == 3:
+                print("FAILED", doi, exc)
+            else:
+                time.sleep(2 * (attempt + 1))
+    return None
 
 
 def initials(given: str) -> str:

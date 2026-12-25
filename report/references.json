@@ -98,5 +98,47 @@
   "tubitak2025": {
     "en": "TÜBİTAK, “Priority areas list,” Ankara, Türkiye, Jul. 2025. [Online]. Available: https://tubitak.gov.tr/sites/default/files/2025-07/Oncelikli_Alanlar_2025-2.pdf (accessed Nov. 5, 2026).",
     "tr": "TÜBİTAK, “Öncelikli alanlar listesi,” Ankara, Tem. 2025. [Çevrimiçi]. Erişim: https://tubitak.gov.tr/sites/default/files/2025-07/Oncelikli_Alanlar_2025-2.pdf (erişim tarihi 5 Kasım 2026)."
-  }
+  },
+  "akbayir2017": {
+    "en": "İ. Akbayır, “Türkiye'deki havalimanlarının sis karakteristiklerinin ayrıntılı analizi [Investigation of fog characteristics of airports in Turkey],” M.S. thesis, Istanbul Tech. Univ., Istanbul, Türkiye, 2017, thesis no. 455436.",
+    "tr": "İ. Akbayır, “Türkiye'deki havalimanlarının sis karakteristiklerinin ayrıntılı analizi,” yüksek lisans tezi, Fen Bilimleri Enstitüsü, İstanbul Teknik Üniversitesi, İstanbul, 2017, YÖK tez no. 455436."
+  },
+  "akbayir2025": {
+    "en": "İ. Akbayır, “Türkiye'deki havalimanlarında düşük görüş mesafesinin istatistiksel ve meteorolojik analizi ile makine öğrenmesi tabanlı tahmini [Statistical and meteorological analysis, and machine learning-based prediction of low visibility at airports in Türkiye],” Ph.D. dissertation, Istanbul Tech. Univ., Istanbul, Türkiye, 2025, thesis no. 994489.",
+    "tr": "İ. Akbayır, “Türkiye'deki havalimanlarında düşük görüş mesafesinin istatistiksel ve meteorolojik analizi ile makine öğrenmesi tabanlı tahmini,” doktora tezi, Lisansüstü Eğitim Enstitüsü, İstanbul Teknik Üniversitesi, İstanbul, 2025, YÖK tez no. 994489."
+  },
+  "tek2024": {
+    "en": "O. Tek, “Havalimanlarında sis hadisesinin CAT kategorileri temelinde incelenmesi ve yeni bir yaklaşım olarak rüyetografların geliştirilerek uygulanması [Investigation of fog in airports based on CAT categories and the development and application of visionographs as a novel approach],” M.S. thesis, Istanbul Tech. Univ., Istanbul, Türkiye, 2024, thesis no. 863632.",
+    "tr": "O. Tek, “Havalimanlarında sis hadisesinin CAT kategorileri temelinde incelenmesi ve yeni bir yaklaşım olarak rüyetografların geliştirilerek uygulanması,” yüksek lisans tezi, Lisansüstü Eğitim Enstitüsü, İstanbul Teknik Üniversitesi, İstanbul, 2024, YÖK tez no. 863632."
+  },
+  "yilmaz2019": {
+    "en": "G. Yılmaz, “Sabiha Gökçen Havalimanı için lojistik regresyon yöntemi ile sis analizi [Fog analysis with logistic regression for Sabiha Gökçen Airport],” M.S. thesis, Istanbul Tech. Univ., Istanbul, Türkiye, 2019, thesis no. 559954.",
+    "tr": "G. Yılmaz, “Sabiha Gökçen Havalimanı için lojistik regresyon yöntemi ile sis analizi,” yüksek lisans tezi, Fen Bilimleri Enstitüsü, İstanbul Teknik Üniversitesi, İstanbul, 2019, YÖK tez no. 559954."
+  },
+  "oguz2019": "K. Oğuz and M. A. Pekin, “Predictability of fog visibility with artificial neural network for Esenboga Airport,” *Eur. J. Sci. Technol.*, no. 15, pp. 542–551, Mar. 2019, doi: 10.31590/ejosat.452598.",
+  "aktas2009": {
+    "en": "C. Aktaş and O. Erkuş, “Lojistik regresyon analizi ile Eskişehir'in sis kestiriminin incelenmesi [Investigation of fog forecasting of Eskişehir using logistic regression analysis],” *İstanbul Ticaret Üniv. Fen Bilim. Derg.*, vol. 8, no. 16, pp. 47–59, 2009.",
+    "tr": "C. Aktaş ve O. Erkuş, “Lojistik regresyon analizi ile Eskişehir'in sis kestiriminin incelenmesi,” *İstanbul Ticaret Üniv. Fen Bilim. Derg.*, cilt 8, sayı 16, ss. 47–59, 2009."
+  },
+  "akbayir2016": {
+    "en": "İ. Akbayır et al., “Karar ağacı modeli kullanılarak İstanbul Atatürk Havalimanı için sis tahmini [Fog forecasting for Istanbul Atatürk Airport using a decision tree model],” in *Proc. 1st Int. Conf. Eng. Technol. Appl. Sci. (ICETAS)*, Afyonkarahisar, Türkiye, Apr. 2016, pp. 1517–1521.",
+    "tr": "İ. Akbayır vd., “Karar ağacı modeli kullanılarak İstanbul Atatürk Havalimanı için sis tahmini,” *1st Int. Conf. Eng. Technol. Appl. Sci. (ICETAS)*, Afyonkarahisar, Nis. 2016, ss. 1517–1521."
+  },
+  "deniz2024": {
+    "en": "B. Deniz and V. Yavuz, “Batman ili için sis ve görüş mesafesi analizi [Fog and visibility analysis for Batman province],” *Osmaniye Korkut Ata Üniv. Fen Bilim. Enst. Derg.*, vol. 7, no. 2, pp. 767–781, Mar. 2024, doi: 10.47495/okufbed.1321553.",
+    "tr": "B. Deniz ve V. Yavuz, “Batman ili için sis ve görüş mesafesi analizi,” *Osmaniye Korkut Ata Üniv. Fen Bilim. Enst. Derg.*, cilt 7, sayı 2, ss. 767–781, Mar. 2024, doi: 10.47495/okufbed.1321553."
+  },
+  "baltaci2022": "H. Baltacı, M. C. L. da Silva, and H. B. Gomes, “A climatological study of fog in Turkey,” *Int. J. Climatol.*, vol. 42, no. 16, pp. 9344–9356, Dec. 2022, doi: 10.1002/joc.7823.",
+  "vislocky1997": "R. L. Vislocky and J. M. Fritsch, “An automated, observations-based system for short-term prediction of ceiling and visibility,” *Weather Forecast.*, vol. 12, no. 1, pp. 31–43, Mar. 1997, doi: 10.1175/1520-0434(1997)012<0031:AAOBSF>2.0.CO;2.",
+  "leyton2003": "S. M. Leyton and J. M. Fritsch, “Short-term probabilistic forecasts of ceiling and visibility utilizing high-density surface weather observations,” *Weather Forecast.*, vol. 18, no. 5, pp. 891–902, Oct. 2003, doi: 10.1175/1520-0434(2003)018<0891:SPFOCA>2.0.CO;2.",
+  "pasini2001": "A. Pasini, V. Pelino, and S. Potestà, “A neural network model for visibility nowcasting from surface observations: Results and sensitivity to physical input variables,” *J. Geophys. Res. Atmos.*, vol. 106, no. D14, pp. 14951–14959, Jul. 2001, doi: 10.1029/2001JD900134.",
+  "boneh2015": "T. Boneh et al., “Fog forecasting for Melbourne Airport using a Bayesian decision network,” *Weather Forecast.*, vol. 30, no. 5, pp. 1218–1233, Oct. 2015, doi: 10.1175/WAF-D-15-0005.1.",
+  "cornejo2017": "L. Cornejo-Bueno, C. Casanova-Mateo, J. Sanz-Justo, E. Cerro-Prada, and S. Salcedo-Sanz, “Efficient prediction of low-visibility events at airports using machine-learning regression,” *Bound.-Layer Meteorol.*, vol. 165, no. 2, pp. 349–370, Nov. 2017, doi: 10.1007/s10546-017-0276-8.",
+  "miao2020": "K. Miao et al., “Application of LSTM for short term fog forecasting based on meteorological elements,” *Neurocomputing*, vol. 408, pp. 285–291, Sep. 2020, doi: 10.1016/j.neucom.2019.12.129.",
+  "vorndran2022": "M. Vorndran, A. Schütz, J. Bendix, and B. Thies, “Current training and validation weaknesses in classification-based radiation fog nowcast using machine learning algorithms,” *Artif. Intell. Earth Syst.*, vol. 1, no. 2, Apr. 2022, doi: 10.1175/AIES-D-21-0006.1.",
+  "schutz2024": "M. Schütz, A. Schütz, J. Bendix, and B. Thies, “Improving classification-based nowcasting of radiation fog with machine learning based on filtered and preprocessed temporal data,” *Q. J. R. Meteorol. Soc.*, vol. 150, no. 759, pp. 577–596, Jan. 2024, doi: 10.1002/qj.4619.",
+  "pelaez2023": "C. Peláez-Rodríguez et al., “Deep learning ensembles for accurate fog-related low-visibility events forecasting,” *Neurocomputing*, vol. 549, Art. no. 126435, Sep. 2023, doi: 10.1016/j.neucom.2023.126435.",
+  "roquelaure2009": "S. Roquelaure and T. Bergot, “Contributions from a local ensemble prediction system (LEPS) for improving fog and low cloud forecasts at airports,” *Weather Forecast.*, vol. 24, no. 1, pp. 39–52, Feb. 2009, doi: 10.1175/2008WAF2222124.1.",
+  "bartok2022": "J. Bartok, P. Šišan, L. Ivica, I. Bartoková, I. Malkin Ondík, and L. Gaál, “Machine learning-based fog nowcasting for aviation with the aid of camera observations,” *Atmosphere*, vol. 13, no. 10, Art. no. 1684, Oct. 2022, doi: 10.3390/atmos13101684.",
+  "cerda2025b": "M. Cerda Castillo, “Physics-informed lightweight machine learning for aviation visibility nowcasting across multiple climatic regimes,” 2025, arXiv:2512.16967."
 }

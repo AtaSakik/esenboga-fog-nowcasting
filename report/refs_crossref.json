@@ -334,5 +334,213 @@
     "title": "17. A Value for n-Person Games",
     "container": "Contributions to the Theory of Games (AM-28), Volume II",
     "ieee": "L. S. Shapley, “17. A Value for n-Person Games,” Contributions to the Theory of Games (AM-28), Volume II, pp. 307–318, Dec. 1953, doi: 10.1515/9781400881970-018."
+  },
+  "lou2013": {
+    "doi": "10.1145/2487575.2487579",
+    "verified": true,
+    "type": "proceedings-article",
+    "title": "Accurate intelligible models with pairwise interactions",
+    "container": "Proceedings of the 19th ACM SIGKDD international conference on Knowledge discovery and data mining",
+    "ieee": "Y. Lou, R. Caruana, J. Gehrke, and G. Hooker, “Accurate intelligible models with pairwise interactions,” in Proceedings of the 19th ACM SIGKDD international conference on Knowledge discovery and data mining, pp. 623–631, Aug. 2013, doi: 10.1145/2487575.2487579."
+  },
+  "hansen2007": {
+    "doi": "10.1175/2007waf2006017.1",
+    "verified": true,
+    "type": "journal-article",
+    "title": "A Fuzzy Logic–Based Analog Forecasting System for Ceiling and Visibility",
+    "container": "Weather and Forecasting",
+    "ieee": "B. Hansen, “A Fuzzy Logic–Based Analog Forecasting System for Ceiling and Visibility,” Weather and Forecasting, vol. 22, no. 6, pp. 1319–1330, Dec. 2007, doi: 10.1175/2007waf2006017.1."
+  },
+  "delle2013": {
+    "doi": "10.1175/mwr-d-12-00281.1",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Probabilistic Weather Prediction with an Analog Ensemble",
+    "container": "Monthly Weather Review",
+    "ieee": "L. Delle Monache, F. A. Eckel, D. L. Rife, B. Nagarajan, and K. Searight, “Probabilistic Weather Prediction with an Analog Ensemble,” Monthly Weather Review, vol. 141, no. 10, pp. 3498–3516, Oct. 2013, doi: 10.1175/mwr-d-12-00281.1."
+  },
+  "caruana2004": {
+    "doi": "10.1145/1015330.1015432",
+    "verified": true,
+    "type": "proceedings-article",
+    "title": "Ensemble selection from libraries of models",
+    "container": "Twenty-first international conference on Machine learning  - ICML '04",
+    "ieee": "R. Caruana, A. Niculescu-Mizil, G. Crew, and A. Ksikes, “Ensemble selection from libraries of models,” in Twenty-first international conference on Machine learning  - ICML '04, Art. no. 18, 2004, doi: 10.1145/1015330.1015432."
+  },
+  "ferro2011": {
+    "doi": "10.1175/waf-d-10-05030.1",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Extremal Dependence Indices: Improved Verification Measures for Deterministic Forecasts of Rare Binary Events",
+    "container": "Weather and Forecasting",
+    "ieee": "C. A. T. Ferro and D. B. Stephenson, “Extremal Dependence Indices: Improved Verification Measures for Deterministic Forecasts of Rare Binary Events,” Weather and Forecasting, vol. 26, no. 5, pp. 699–713, Oct. 2011, doi: 10.1175/waf-d-10-05030.1."
+  },
+  "richardson2000": {
+    "doi": "10.1002/qj.49712656313",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Skill and relative economic value of the ECMWF ensemble prediction system",
+    "container": "Quarterly Journal of the Royal Meteorological Society",
+    "ieee": "D. S. Richardson, “Skill and relative economic value of the ECMWF ensemble prediction system,” Quarterly Journal of the Royal Meteorological Society, vol. 126, no. 563, pp. 649–667, Jan. 2000, doi: 10.1002/qj.49712656313."
+  },
+  "hollmann2025": {
+    "doi": "10.1038/s41586-024-08328-6",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Accurate predictions on small data with a tabular foundation model",
+    "container": "Nature",
+    "ieee": "N. Hollmann et al., “Accurate predictions on small data with a tabular foundation model,” Nature, vol. 637, no. 8045, pp. 319–326, Jan. 2025, doi: 10.1038/s41586-024-08328-6."
+  },
+  "koyuncu2022": {
+    "doi": "10.1002/joc.7728",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Ankara Esenboga International Airport (Turkey) fog analysis and synoptical investigation of the fog event dated 17–19 December 2019",
+    "container": "International Journal of Climatology",
+    "ieee": "R. Koyuncu, A. Deniz, and E. T. Özdemir, “Ankara Esenboga International Airport (Turkey) fog analysis and synoptical investigation of the fog event dated 17–19 December 2019,” International Journal of Climatology, vol. 42, no. 16, pp. 8368–8389, Dec. 2022, doi: 10.1002/joc.7728."
+  },
+  "dalmau2025": {
+    "doi": "10.59490/ejtir.2025.25.1.7487",
+    "verified": true,
+    "type": "journal-article",
+    "title": "A Collection of Machine Learning Models for Improved Airport Operations Amidst Adverse Weather Conditions",
+    "container": "European Journal of Transport and Infrastructure Research",
+    "ieee": "R. Dalmau and J. Attia, “A Collection of Machine Learning Models for Improved Airport Operations Amidst Adverse Weather Conditions,” European Journal of Transport and Infrastructure Research, vol. 25, no. 1, pp. 133–159, Feb. 2025, doi: 10.59490/ejtir.2025.25.1.7487."
+  },
+  "alves2025": {
+    "doi": "10.1088/2515-7620/addea9",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Intelligent visibility forecasting at airports: a systematic review",
+    "container": "Environmental Research Communications",
+    "ieee": "D. Alves, M. Belo-Pereira, F. Mendonça, and F. Morgado-Dias, “Intelligent visibility forecasting at airports: a systematic review,” Environmental Research Communications, vol. 7, no. 6, Art. no. 062002, Jun. 2025, doi: 10.1088/2515-7620/addea9."
+  },
+  "salcedo2025": {
+    "doi": "10.3390/atmos16091073",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Artificial Intelligence-Based Methods and Algorithms in Fog and Atmospheric Low-Visibility Forecasting",
+    "container": "Atmosphere",
+    "ieee": "S. Salcedo-Sanz, D. Guijo-Rubio, J. Pérez-Aracil, C. Peláez-Rodríguez, A. M. Gomez-Orellana, and P. A. Gutiérrez-Peña, “Artificial Intelligence-Based Methods and Algorithms in Fog and Atmospheric Low-Visibility Forecasting,” Atmosphere, vol. 16, no. 9, Art. no. 1073, Sep. 2025, doi: 10.3390/atmos16091073."
+  },
+  "hersbach2020": {
+    "doi": "10.1002/qj.3803",
+    "verified": true,
+    "type": "journal-article",
+    "title": "The ERA5 global reanalysis",
+    "container": "Quarterly Journal of the Royal Meteorological Society",
+    "ieee": "H. Hersbach et al., “The ERA5 global reanalysis,” Quarterly Journal of the Royal Meteorological Society, vol. 146, no. 730, pp. 1999–2049, Jul. 2020, doi: 10.1002/qj.3803."
+  },
+  "oguz2019": {
+    "doi": "10.31590/ejosat.452598",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Yapay Sinir Ağları ile Esenboğa Havaalanı için Sis Görüş Mesafesinin Tahmin Edilebilirliği",
+    "container": "European Journal of Science and Technology",
+    "ieee": "K. Oğuz and M. A. Pekin, “Yapay Sinir Ağları ile Esenboğa Havaalanı için Sis Görüş Mesafesinin Tahmin Edilebilirliği,” European Journal of Science and Technology, pp. 542–551, Mar. 2019, doi: 10.31590/ejosat.452598."
+  },
+  "deniz2024": {
+    "doi": "10.47495/okufbed.1321553",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Batman İli için Sis ve Görüş Mesafesi Analizi",
+    "container": "Osmaniye Korkut Ata Üniversitesi Fen Bilimleri Enstitüsü Dergisi",
+    "ieee": "B. DENİZ and V. YAVUZ, “Batman İli için Sis ve Görüş Mesafesi Analizi,” Osmaniye Korkut Ata Üniversitesi Fen Bilimleri Enstitüsü Dergisi, vol. 7, no. 2, pp. 767–781, Mar. 2024, doi: 10.47495/okufbed.1321553."
+  },
+  "baltaci2022": {
+    "doi": "10.1002/joc.7823",
+    "verified": true,
+    "type": "journal-article",
+    "title": "A climatological study of fog in Turkey",
+    "container": "International Journal of Climatology",
+    "ieee": "H. Baltaci, M. C. L. da Silva, and H. B. Gomes, “A climatological study of fog in Turkey,” International Journal of Climatology, vol. 42, no. 16, pp. 9344–9356, Dec. 2022, doi: 10.1002/joc.7823."
+  },
+  "vislocky1997": {
+    "doi": "10.1175/1520-0434(1997)012<0031:aaobsf>2.0.co;2",
+    "verified": true,
+    "type": "journal-article",
+    "title": "An Automated, Observations-Based System for Short-Term Prediction of Ceiling and Visibility",
+    "container": "Weather and Forecasting",
+    "ieee": "R. L. Vislocky and J. M. Fritsch, “An Automated, Observations-Based System for Short-Term Prediction of Ceiling and Visibility,” Weather and Forecasting, vol. 12, no. 1, pp. 31–43, Mar. 1997, doi: 10.1175/1520-0434(1997)012<0031:aaobsf>2.0.co;2."
+  },
+  "leyton2003": {
+    "doi": "10.1175/1520-0434(2003)018<0891:spfoca>2.0.co;2",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Short-Term Probabilistic Forecasts of Ceiling and Visibility Utilizing High-Density Surface Weather Observations",
+    "container": "Weather and Forecasting",
+    "ieee": "S. M. Leyton and J. M. Fritsch, “Short-Term Probabilistic Forecasts of Ceiling and Visibility Utilizing High-Density Surface Weather Observations,” Weather and Forecasting, vol. 18, no. 5, pp. 891–902, Oct. 2003, doi: 10.1175/1520-0434(2003)018<0891:spfoca>2.0.co;2."
+  },
+  "pasini2001": {
+    "doi": "10.1029/2001jd900134",
+    "verified": true,
+    "type": "journal-article",
+    "title": "A neural network model for visibility nowcasting from surface observations: Results and sensitivity to physical input variables",
+    "container": "Journal of Geophysical Research: Atmospheres",
+    "ieee": "A. Pasini, V. Pelino, and S. Potestà, “A neural network model for visibility nowcasting from surface observations: Results and sensitivity to physical input variables,” Journal of Geophysical Research: Atmospheres, vol. 106, no. D14, pp. 14951–14959, Jul. 2001, doi: 10.1029/2001jd900134."
+  },
+  "boneh2015": {
+    "doi": "10.1175/waf-d-15-0005.1",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Fog Forecasting for Melbourne Airport Using a Bayesian Decision Network",
+    "container": "Weather and Forecasting",
+    "ieee": "T. Boneh et al., “Fog Forecasting for Melbourne Airport Using a Bayesian Decision Network,” Weather and Forecasting, vol. 30, no. 5, pp. 1218–1233, Oct. 2015, doi: 10.1175/waf-d-15-0005.1."
+  },
+  "cornejo2017": {
+    "doi": "10.1007/s10546-017-0276-8",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Efficient Prediction of Low-Visibility Events at Airports Using Machine-Learning Regression",
+    "container": "Boundary-Layer Meteorology",
+    "ieee": "L. Cornejo-Bueno, C. Casanova-Mateo, J. Sanz-Justo, E. Cerro-Prada, and S. Salcedo-Sanz, “Efficient Prediction of Low-Visibility Events at Airports Using Machine-Learning Regression,” Boundary-Layer Meteorology, vol. 165, no. 2, pp. 349–370, Nov. 2017, doi: 10.1007/s10546-017-0276-8."
+  },
+  "miao2020": {
+    "doi": "10.1016/j.neucom.2019.12.129",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Application of LSTM for short term fog forecasting based on meteorological elements",
+    "container": "Neurocomputing",
+    "ieee": "K.-c. Miao et al., “Application of LSTM for short term fog forecasting based on meteorological elements,” Neurocomputing, vol. 408, pp. 285–291, Sep. 2020, doi: 10.1016/j.neucom.2019.12.129."
+  },
+  "vorndran2022": {
+    "doi": "10.1175/aies-d-21-0006.1",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Current Training and Validation Weaknesses in Classification-Based Radiation Fog Nowcast Using Machine Learning Algorithms",
+    "container": "Artificial Intelligence for the Earth Systems",
+    "ieee": "M. Vorndran, A. Schütz, J. Bendix, and B. Thies, “Current Training and Validation Weaknesses in Classification-Based Radiation Fog Nowcast Using Machine Learning Algorithms,” Artificial Intelligence for the Earth Systems, vol. 1, no. 2, Apr. 2022, doi: 10.1175/aies-d-21-0006.1."
+  },
+  "schutz2024": {
+    "doi": "10.1002/qj.4619",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Improving classification‐based nowcasting of radiation fog with machine learning based on filtered and preprocessed temporal data",
+    "container": "Quarterly Journal of the Royal Meteorological Society",
+    "ieee": "M. Schütz, A. Schütz, J. Bendix, and B. Thies, “Improving classification‐based nowcasting of radiation fog with machine learning based on filtered and preprocessed temporal data,” Quarterly Journal of the Royal Meteorological Society, vol. 150, no. 759, pp. 577–596, Jan. 2024, doi: 10.1002/qj.4619."
+  },
+  "pelaez2023": {
+    "doi": "10.1016/j.neucom.2023.126435",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Deep learning ensembles for accurate fog-related low-visibility events forecasting",
+    "container": "Neurocomputing",
+    "ieee": "C. Peláez-Rodríguez et al., “Deep learning ensembles for accurate fog-related low-visibility events forecasting,” Neurocomputing, vol. 549, Art. no. 126435, Sep. 2023, doi: 10.1016/j.neucom.2023.126435."
+  },
+  "roquelaure2009": {
+    "doi": "10.1175/2008waf2222124.1",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Contributions from a Local Ensemble Prediction System (LEPS) for Improving Fog and Low Cloud Forecasts at Airports",
+    "container": "Weather and Forecasting",
+    "ieee": "S. Roquelaure and T. Bergot, “Contributions from a Local Ensemble Prediction System (LEPS) for Improving Fog and Low Cloud Forecasts at Airports,” Weather and Forecasting, vol. 24, no. 1, pp. 39–52, Feb. 2009, doi: 10.1175/2008waf2222124.1."
+  },
+  "bartok2022": {
+    "doi": "10.3390/atmos13101684",
+    "verified": true,
+    "type": "journal-article",
+    "title": "Machine Learning-Based Fog Nowcasting for Aviation with the Aid of Camera Observations",
+    "container": "Atmosphere",
+    "ieee": "J. Bartok, P. Šišan, L. Ivica, I. Bartoková, I. Malkin Ondík, and L. Gaál, “Machine Learning-Based Fog Nowcasting for Aviation with the Aid of Camera Observations,” Atmosphere, vol. 13, no. 10, Art. no. 1684, Oct. 2022, doi: 10.3390/atmos13101684."
   }
 }

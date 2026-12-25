@@ -49,7 +49,7 @@ def champions() -> list[str]:
 
 
 def leaders() -> list[str]:
-    """The overall best technique and the operational LightGBM model."""
+    """The overall best model and the operational LightGBM."""
     return list(dict.fromkeys([champions()[0], "lgbm"]))
 
 
@@ -60,7 +60,7 @@ def L(lang, en, tr):
 def f(x, d=3):
     if x is None or (isinstance(x, float) and np.isnan(x)):
         return "–"
-    return f"{x:.{d}f}"
+    return f"{x:.{d}f}".replace("-", "−")
 
 
 def num(x):
@@ -99,11 +99,11 @@ def data_summary(lang):
     low = (grid["vis_m"] < 1500) & obs
     rows = [
         [L(lang, "Period (UTC)", "Dönem (UTC)"), "01/2005 – 10/2026"],
-        [L(lang, "METAR / SPECI reports (after QC)", "METAR / SPECI rasatı (KK sonrası)"),
+        [L(lang, "METAR / SPECI reports (after QC)", "METAR / SPECI rasadı (kalite kontrolü sonrası)"),
          f"{num(qc['by_type']['METAR'])} / {num(qc['by_type']['SPECI'])}"],
         [L(lang, "Sources: IEM / Ogimet (gap filling)", "Kaynak: IEM / Ogimet (boşluk dolgu)"),
          f"{num(qc['by_source']['IEM'])} / {num(qc['by_source']['OGIMET'])}"],
-        [L(lang, "Reports removed or corrected by QC", "KK ile çıkarılan/düzeltilen rasat"),
+        [L(lang, "Reports removed / single values deleted", "Çıkarılan rasat / silinen tekil değer"),
          num(qc["reports_in"] - qc["reports_out"]) + " / " + num(sum(v for k, v in qc.items()
                                                                        if k.startswith(("range_", "spike_"))))],
         [L(lang, "30-min analysis slots (with observation)", "30 dk analiz dilimi (gözlemli)"),
@@ -121,6 +121,73 @@ def data_summary(lang):
     return {"title": L(lang, "Characteristics of the LTAC data set", "LTAC veri setinin özellikleri"),
             "header": [[L(lang, "Quantity", "Büyüklük"), L(lang, "Value", "Değer")]],
             "rows": rows, "widths": [2.3, 1.6], "left_cols": 1}
+
+
+def literature(lang):
+    """The studies closest to this one; every cell was checked in the cited source."""
+    def row(ref, en, tr):
+        name, *cells = L(lang, en, tr)
+        return [f"{name} [@{ref}]" if ref else f"**{name}**", *cells]
+
+    ns = L(lang, "not stated", "belirtilmemiş")
+    other = [
+        row("vislocky1997",
+            ("Vislocky and Fritsch (1997)", "USA", "surrounding stations", "linear regression", "1, 3, 6 h", "MOS"),
+            ("Vislocky ve Fritsch (1997)", "ABD", "çevre istasyonlar", "doğrusal regresyon", "1, 3, 6 sa", "MOS")),
+        row("fabbian2007",
+            ("Fabbian et al. (2007)", "Canberra, 44 years", "surface observations", "neural network", "3–18 h", "–"),
+            ("Fabbian vd. (2007)", "Canberra, 44 yıl", "yer rasatları", "yapay sinir ağı", "3–18 sa", "–")),
+        row("hansen2007",
+            ("Hansen (2007)", "190 Canadian airports", "METAR, numerical model", "analog", "0–24 h", "persistence, TAF"),
+            ("Hansen (2007)", "190 Kanada havalimanı", "METAR, sayısal model", "analog", "0–24 sa", "kalıcılık, TAF")),
+        row("kneringer2019",
+            ("Kneringer et al. (2019)", "Vienna, cold season", "surface observations", "ordered logistic regression",
+             "0.5–2 h", "persistence, forecasters"),
+            ("Kneringer vd. (2019)", "Viyana, soğuk mevsim", "yer rasatları", "sıralı lojistik regresyon",
+             "0.5–2 sa", "kalıcılık, tahminciler")),
+        row("dietz2019b",
+            ("Dietz et al. (2019)", "Vienna", "observations, numerical models", "boosted trees", "1 h–14 days",
+             "persistence, climatology, numerical models"),
+            ("Dietz vd. (2019)", "Viyana", "rasatlar, sayısal modeller", "artırmalı ağaçlar", "1 sa–14 gün",
+             "kalıcılık, klimatoloji, sayısal modeller")),
+        row("bartok2022",
+            ("Bartok et al. (2022)", "Poprad-Tatry", "observations, cameras", "SVM, decision trees, k-NN", "0.5 h",
+             "climatology, TREND"),
+            ("Bartok vd. (2022)", "Poprad-Tatry", "rasatlar, kameralar", "SVM, karar ağaçları, k-NN", "0.5 sa",
+             "klimatoloji, TREND")),
+        row("cerda2025b",
+            ("Cerda Castillo (2025)", "11 airports, 2000–2024", "METAR", "XGBoost", "2, 3, 6 h", "TAF (4 airports)"),
+            ("Cerda Castillo (2025)", "11 havalimanı, 2000–2024", "METAR", "XGBoost", "2, 3, 6 sa",
+             "TAF (4 havalimanı)")),
+    ]
+    ltac = [
+        row("akbayir2017",
+            ("Akbayır (2017)", "67 Turkish airports, 2011–2016", "METAR/SPECI", "BayesNet and four classifiers", ns, "–"),
+            ("Akbayır (2017)", "Türkiye'de 67 havalimanı, 2011–2016", "METAR/SPECI", "BayesNet ve dört sınıflandırıcı", ns, "–")),
+        row("oguz2019",
+            ("Oğuz and Pekin (2019)", "LTAC, 2013–2017", "METAR/SPECI", "neural network", ns, "–"),
+            ("Oğuz ve Pekin (2019)", "LTAC, 2013–2017", "METAR/SPECI", "yapay sinir ağı", ns, "–")),
+        row("akbayir2025",
+            ("Akbayır (2025)", "all Turkish airports, 2015–2024", "METAR",
+             "RF, XGBoost, LightGBM, CatBoost, TCN, ELM", ns, "–"),
+            ("Akbayır (2025)", "Türkiye'deki tüm havalimanları, 2015–2024", "METAR",
+             "RF, XGBoost, LightGBM, CatBoost, TCN, ELM", ns, "–")),
+        row(None,
+            ("This study", "LTAC, 2005–2026", "METAR/SPECI", "thirteen models", "1, 3, 6 h",
+             "persistence, climatology, forecaster's rule, TREND, TAF"),
+            ("Bu çalışma", "LTAC, 2005–2026", "METAR/SPECI", "on üç model", "1, 3, 6 sa",
+             "kalıcılık, klimatoloji, tahminci kuralı, TREND, TAF")),
+    ]
+    return {"title": L(lang, "Studies closest to this paper", "Bu makaleye en yakın çalışmalar"),
+            "header": [[L(lang, "Study", "Çalışma"), L(lang, "Site and period", "Yer ve dönem"),
+                        L(lang, "Input", "Girdi"), L(lang, "Method", "Yöntem"),
+                        L(lang, "Lead time", "Öngörü süresi"), L(lang, "Compared with", "Karşılaştırma ölçütü")]],
+            "rows": other + ltac, "widths": [1.35, 1.3, 1.05, 1.35, 0.7, 1.25], "left_cols": 6,
+            "rules": [len(other)],
+            "notes": L(lang, "Rows below the line cover LTAC. A dash means that no reference forecast is reported. "
+                             "SVM: support vector machine, ELM: extreme learning machine, MOS: model output statistics.",
+                       "Çizginin altındaki satırlar LTAC'yi kapsar. Kısa çizgi, karşılaştırma tahmini verilmediğini "
+                       "gösterir. SVM: destek vektör makinesi, ELM: aşırı öğrenme makinesi, MOS: model çıktı istatistikleri.")}
 
 
 def splits(lang):
@@ -159,9 +226,11 @@ def features(lang):
     for g, cols in FEATURE_GROUPS.items():
         name = g.split(" / ")[1] if lang == "tr" else g.split(" / ")[0]
         rows.append([name, str(len(cols)), desc[g]])
-    return {"title": L(lang, "Predictor groups (77 features)", "Öznitelik grupları (77 öznitelik)"),
+    return {"title": L(lang, "Feature groups (77 features)", "Öznitelik grupları (77 öznitelik)"),
             "header": [[L(lang, "Group", "Grup"), "n", L(lang, "Content", "İçerik")]],
-            "rows": rows, "widths": [0.9, 0.25, 2.6], "left_cols": 3}
+            "rows": rows, "widths": [0.9, 0.25, 2.6], "left_cols": 3,
+            "notes": L(lang, "T: temperature, Td: dew point, RH: relative humidity, VV: vertical visibility.",
+                       "T: sıcaklık, Td: çiy noktası, BN: bağıl nem, VV: dikey görüş.")}
 
 
 def main_results(lang, target="fog", split="test", season="all"):
@@ -300,7 +369,7 @@ def taf_table(lang):
 
 SHORT = {"en": {"lr": "LR", "rf": "RF", "xgb": "XGBoost", "lgbm": "LightGBM", "gru": "GRU",
                 "lstm": "LSTM", "persistence": "Persistence"},
-         "tr": {"lr": "LR", "rf": "RO", "xgb": "XGBoost", "lgbm": "LightGBM", "gru": "GRU",
+         "tr": {"lr": "LR", "rf": "RF", "xgb": "XGBoost", "lgbm": "LightGBM", "gru": "GRU",
                 "lstm": "LSTM", "persistence": "Kalıcılık"}}
 
 
@@ -327,10 +396,10 @@ def rvr_table(lang):
             "rows": rows, "widths": [0.34, 0.74, 0.47, 0.52, 0.45, 0.48, 0.45], "left_cols": 2,
             "notes": L(lang, "RPSS relative to the month–hour class climatology; HSS$_{3}$: three-category Heidke score. "
                              "CSI$_{≥II}$: RVR < 550 m (CAT II or worse); CSI$_{III}$: RVR < 350 m. "
-                             "LR: logistic regression; RF: random forest.",
+                             "LR: logistic regression.",
                        "RPSS, ay–saat sınıf klimatolojisine görelidir; HSS$_{3}$: üç kategorili Heidke skoru. "
                        "CSI$_{≥II}$: RVR < 550 m (CAT II veya daha kötü); CSI$_{III}$: RVR < 350 m. "
-                       "LR: lojistik regresyon; RO: rastgele orman.")}
+                       "LR: lojistik regresyon.")}
 
 
 def imbalance(lang):
@@ -371,6 +440,10 @@ def per_season(lang):
             "rows": rows, "widths": [0.6, 0.5] + [0.65] * len(lead) + [0.5, 0.6, 0.7], "left_cols": 1}
 
 
+# k selected on validation; the analog models hold the training archive and are not kept in Git
+ANALOG_K = {1: 200, 3: 200, 6: 200}
+
+
 def hyperparams(lang):
     tuned = json.loads((MODELS / "tuned_params.json").read_text())
     rows = []
@@ -392,7 +465,9 @@ def hyperparams(lang):
         cfg = []
         for h in HORIZONS:
             pth = MODELS / f"tab_{m}_fog_{h}h.joblib"
-            if pth.exists():
+            if m == "knn" and not pth.exists():
+                cfg.append(f"{h}: k={ANALOG_K[h]}")
+            elif pth.exists():
                 p = joblib.load(pth).params
                 cfg.append(f"{h}: k={p['k']}" if m == "knn" else
                            f"{h}: interactions={p['interactions']}, η={p['learning_rate']}" if m == "ebm" else
@@ -405,7 +480,7 @@ def hyperparams(lang):
             c = joblib.load(pth)["config"]
             rows.append([NAMES[lang][cell], "1/3/6", f"hidden={c['hidden']}, layers=2, dropout={c['dropout']}, "
                                                      f"lr={c['lr']:g}, wd={c['weight_decay']:g}, seq=24×30 min"])
-    return {"title": L(lang, "Selected hyper-parameters", "Seçilen hiperparametreler"),
+    return {"title": L(lang, "Selected hyperparameters", "Seçilen hiperparametreler"),
             "header": [[L(lang, "Model", "Model"), L(lang, "Lead", "Süre"), L(lang, "Setting", "Ayar")]],
             "rows": rows, "widths": [0.7, 0.45, 2.8], "left_cols": 3}
 
@@ -528,14 +603,14 @@ def live_episodes(lang):
                        "gözlemlerinden 1 saat önceden doğru tahmin edilenler.")}
 
 
-FAMILY = {"en": {"linear": "linear", "analog": "analog", "trees": "trees", "glass-box": "glass box",
+FAMILY = {"en": {"linear": "linear", "analog": "analog", "trees": "trees", "glass-box": "additive",
                  "neural": "neural", "ensemble": "ensemble", "reference": "reference"},
-          "tr": {"linear": "doğrusal", "analog": "analog", "trees": "ağaç", "glass-box": "cam kutu",
+          "tr": {"linear": "doğrusal", "analog": "analog", "trees": "ağaç", "glass-box": "toplamsal",
                  "neural": "sinir ağı", "ensemble": "topluluk", "reference": "referans"}}
 
 
 def benchmark(lang):
-    """Leaderboard of the thirteen techniques (test seasons, fog), best first."""
+    """Leaderboard of the thirteen models (test seasons, fog), best first."""
     lb = pd.read_csv(TABLES / "benchmark_leaderboard.csv")
     pw = pd.read_csv(TABLES / "benchmark_pairwise.csv")
     ml = lb[lb.family != "reference"]
@@ -555,32 +630,32 @@ def benchmark(lang):
         row["rank"] = f(ml[ml.model == m].mean_rank.mean(), 1) if m in order else "–"
         rows.append(row)
     cols = [f"{metric}{h}" for metric in ("PR_AUC", "CSI") for h in HORIZONS]
-    for c in cols:                       # bold the best technique(s) of each column
+    for c in cols:                       # bold the best model(s) of each column
         vals = np.array([float(r[c].rstrip("†")) if r[c] != "–" else np.nan for r in rows[:len(order)]])
         for k in np.flatnonzero(np.isclose(vals, np.nanmax(vals))):
             rows[k][c] = f"**{rows[k][c]}**"
     hl = "h" if lang == "en" else "sa"
-    return {"title": L(lang, "Benchmark of the thirteen techniques on the test seasons 2022/23–2025/26 (fog, VIS < 1000 m)",
-                       "On üç tekniğin 2022/23–2025/26 test sezonlarında karşılaştırılması (sis, görüş < 1000 m)"),
-            "header": [[L(lang, "Technique", "Teknik"), L(lang, "Family", "Aile")]
+    return {"title": L(lang, "The thirteen models on the test seasons 2022/23–2025/26 (fog, VIS < 1000 m)",
+                       "On üç modelin 2022/23–2025/26 test sezonlarındaki sonuçları (sis, görüş < 1000 m)"),
+            "header": [["Model", L(lang, "Family", "Aile")]
                        + [f"PR-AUC {h} {hl}" for h in HORIZONS] + [f"CSI {h} {hl}" for h in HORIZONS]
                        + [L(lang, "Mean rank", "Ort. sıra")]],
             "rows": [[r["m"], r["fam"]] + [r[c] for c in cols] + [r["rank"]] for r in rows],
             "widths": [1.15, 0.75, 0.6, 0.6, 0.6, 0.55, 0.55, 0.55, 0.6], "left_cols": 2,
             "rules": [len(order)],
             "notes": L(lang, "Rows sorted by the mean rank over PR-AUC, BSS, CSI, HSS and SEDI at 1, 3 and 6 h. Best "
-                             "technique per column in bold; † significantly worse than the best technique of that lead "
+                             "model per column in bold; † significantly worse than the best model of that lead "
                              "time (paired day-block bootstrap, 1000 resamples, Holm-adjusted p < 0.05). Reference "
                              "forecasts are deterministic, so PR-AUC is not defined; TREND only up to 2 h.",
                        "Satırlar 1, 3 ve 6 saatte PR-AUC, BSS, CSI, HSS ve SEDI üzerindeki ortalama sıraya göre "
-                       "dizilmiştir. Her sütunun en iyi tekniği kalın yazılmıştır; † o öngörü süresinin en iyi "
-                       "tekniğinden anlamlı olarak kötü (eşleştirilmiş gün-blok bootstrap, 1000 yineleme, Holm "
-                       "düzeltmeli p < 0,05). Referans tahminler deterministik olduğundan PR-AUC tanımsızdır; TREND "
-                       "yalnızca 2 saate kadardır.")}
+                       "dizilmiştir. Her sütunun en iyi modeli kalın yazılmıştır. † işareti, o öngörü süresinin en iyi "
+                       "modelinden anlamlı olarak kötü olanları gösterir (eşleştirilmiş gün-blok bootstrap, 1000 yineleme, "
+                       "Holm düzeltmeli p < 0,05). Referans tahminler olasılık vermediğinden PR-AUC'leri yoktur, TREND de "
+                       "2 saatle sınırlıdır.")}
 
 
 def cost(lang):
-    """Computational cost and explainability of the techniques."""
+    """Computational cost and explainability of the models."""
     c = pd.read_csv(TABLES / "benchmark_cost.csv")
     expl_tr = {"coefficients (built in)": "katsayılar (yapısında)",
                "the past analog cases (built in)": "benzer geçmiş durumlar (yapısında)",
@@ -594,19 +669,19 @@ def cost(lang):
                      f(pred, 0) if pd.notna(pred) else "–", f(r.size_mb, 1),
                      r.explanation if lang == "en" else expl_tr.get(r.explanation, r.explanation)])
     return {"title": L(lang, "Computational cost and explainability", "Hesaplama maliyeti ve açıklanabilirlik"),
-            "header": [[L(lang, "Technique", "Teknik"), L(lang, "Fit (s)", "Eğitim (sn)"),
+            "header": [["Model", L(lang, "Fit (s)", "Eğitim (sn)"),
                         L(lang, "Predict (ms/10k)", "Tahmin (ms/10 bin)"), L(lang, "Size (MB)", "Boyut (MB)"),
                         L(lang, "Explanation", "Açıklama")]],
             "rows": rows, "widths": [1.0, 0.55, 0.7, 0.55, 1.6], "left_cols": 1,
             "notes": L(lang, "Fit: one fit of the selected configuration (fog, 3 h; the sequence networks fit all nine "
-                             "tasks at once) on a laptop with an 8-GB GPU; the hyper-parameter search is not included. "
+                             "tasks at once) on a laptop with an 8-GB GPU; the hyperparameter search is not included. "
                              "Predict: 10 000 test rows on the same machine.",
                        "Eğitim: seçilen yapılandırmanın tek eğitimi (sis, 3 sa; dizi ağları dokuz görevi birlikte "
                        "eğitir), 8 GB grafik işlemcili bir dizüstü bilgisayarda; hiperparametre araması dahil değildir. "
                        "Tahmin: aynı bilgisayarda 10 000 test satırı.")}
 
 
-BUILDERS = {"data_summary": data_summary, "splits": splits, "features": features,
+BUILDERS = {"literature": literature, "data_summary": data_summary, "splits": splits, "features": features,
             "main_results": main_results, "bootstrap_ci": bootstrap_ci, "trend": trend_table,
             "taf": taf_table, "rvr": rvr_table, "imbalance": imbalance, "per_season": per_season,
             "hyperparams": hyperparams, "live": live, "live_episodes": live_episodes,
