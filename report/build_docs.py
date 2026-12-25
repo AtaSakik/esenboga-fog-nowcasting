@@ -1,5 +1,5 @@
-"""Build single-column Word documents (and PDFs through MS Word) from simple Markdown:
-the TÜBİTAK 2209-A project proposal and the plain-language summary.
+"""Build a single-column Word document (and its PDF through MS Word) from simple Markdown:
+the TÜBİTAK 2209-A project proposal.
 
 Markup
 ------
@@ -10,7 +10,7 @@ optional ``Table: caption`` line; ``![caption](results/figures/tr/x.png){width=6
 ``\\pagebreak``; inline ``**bold**`` and ``*italic*``; citations ``[@key; @key2]`` from
 report/references.json, numbered in order of first use, listed where ``{{references}}`` stands.
 
-Usage: python report/build_docs.py [proposal_tr summary_tr ...]   (default: all documents)
+Usage: python report/build_docs.py [proposal_tr ...]   (default: all documents)
 """
 from __future__ import annotations
 
@@ -32,7 +32,6 @@ from build_paper import render_pages, to_pdf  # noqa: E402
 
 DOCS = {  # source -> output file name
     "proposal_tr": "TUBITAK_2209A_Proje_Onerisi.docx",
-    "summary_tr": "Herkes_Icin_Ozet.docx",
 }
 INK = RGBColor(0x13, 0x23, 0x3A)
 BOX_FILL = "EAF1F8"

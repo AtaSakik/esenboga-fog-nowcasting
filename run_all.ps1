@@ -22,5 +22,6 @@ if (-not (Test-Path $py)) { $py = "python" }
 & $py scripts/07_figures.py               # figures (EN/TR)
 & $py scripts/08_operational_replay.py    # operational period + parity check
 & $py scripts/11_live_season.py          # real-time record (frozen at LIVE_END) vs persistence, TREND, TAF
+& $py scripts/12_trend_transitions.py    # fog forming / clearing within 1 h: LightGBM vs TREND
 & $py report/build_paper.py               # IEEE manuscript (EN/TR, DOCX + PDF)
-& $py report/build_docs.py                # TÜBİTAK 2209-A proposal draft + plain-language summary
+& $py report/build_docs.py                # TÜBİTAK 2209-A proposal draft

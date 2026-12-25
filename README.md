@@ -5,50 +5,49 @@
 Term project for **YMH453 Machine Learning**, Department of Software Engineering, Ankara University (2026–2027 fall) — Ata Sakik.
 
 This repository contains everything needed to reproduce the study: a 21.8-year quality-controlled
-METAR/SPECI data set for LTAC (2005–2026), a purpose-built METAR/TAF decoder, a benchmark of thirteen
-techniques from six families (logistic regression, analog k-NN, random forest, XGBoost, LightGBM, CatBoost,
-explainable boosting machine, MLP, multi-task GRU/LSTM/TCN/Transformer and a greedy ensemble) forecasting
-fog (visibility < 1000 m) and ILS/RVR categories 1, 3 and 6 h ahead, a complete verification against
-persistence, a forecaster's rule of thumb, climatology and the official METAR TREND (Holm-corrected
-day-block bootstrap tests, SEDI, relative economic value, computational cost), SHAP explanations, an
-IEEE-format paper in English and Turkish, a TÜBİTAK 2209-A proposal draft, a plain-language summary, a
-presentation and a live web-based early-warning application.
+METAR/SPECI data set for LTAC (2005–2026), a METAR/TAF decoder, a comparison of thirteen models from six
+families (logistic regression, analog k-NN, random forest, XGBoost, LightGBM, CatBoost, explainable boosting
+machine, MLP, multi-task GRU/LSTM/TCN/Transformer and a greedy ensemble) that forecast fog
+(visibility < 1000 m) and ILS/RVR categories 1, 3 and 6 h ahead, a verification against persistence, a
+forecaster's rule, climatology and the official METAR TREND (Holm-corrected day-block bootstrap tests, SEDI,
+relative economic value, computational cost), SHAP explanations, an IEEE-format paper in English and Turkish,
+a presentation, a TÜBİTAK 2209-A proposal draft and a live web-based early-warning application.
 
-> **Türkçe özet.** Kalite kontrolünden geçirilmiş 21,8 yıllık LTAC METAR/SPECI verisiyle sis
-> (görüş < 1000 m) ve ILS kategorileri (RVR ≥ 550 m, 350–550 m, < 350 m) 1, 3 ve 6 saat önceden
-> tahmin edilmiştir. Altı aileden on üç teknik karşılaştırılmış; yöntemleri birleştiren topluluk genel
-> sıralamada birinci olmuş, 1 saatlik analog tahmin dışındaki tüm teknikler kalıcılığı anlamlı biçimde geçmiş, LightGBM 1 saatte
-> resmî METAR TREND tahminini CSI'da 0,106 farkla aşmıştır. 2026/27 sis sezonunun ilk 46 günlük gerçek zamanlı
-> kaydında sistem tahmin anlarının %99,9'unu kapsamış, beş düşük görüş olayının üçü için önceden uyarı vermiş ve
-> 2 saatten itibaren kalıcılıktan yüksek CSI'ya ulaşmıştır. TÜBİTAK 2209-A öneri taslağı
-> [`report/TUBITAK_2209A_Proje_Onerisi.pdf`](report/TUBITAK_2209A_Proje_Onerisi.pdf), herkes için sade
-> özet [`report/Herkes_Icin_Ozet.pdf`](report/Herkes_Icin_Ozet.pdf) dosyasındadır. Makalenin Türkçe sürümü
-> [`report/Esenboga_DusukGorus_Tahmini_IEEE_TR.pdf`](report/Esenboga_DusukGorus_Tahmini_IEEE_TR.pdf),
-> sunum ise [`presentation/Esenboga_Sunum_TR.pptx`](presentation/Esenboga_Sunum_TR.pptx) dosyasındadır.
-> Canlı erken uyarı sayfası, teknik bilgisi olmayan ziyaretçiler için sade Türkçeyle hazırlanmıştır:
-> **https://atasakik.github.io/esenboga-fog-nowcasting/**
+> **Türkçe özet.** Esenboğa Havalimanı'nın (LTAC) 21,8 yıllık METAR/SPECI rasatlarıyla sis (görüş < 1000 m) ve
+> ILS kategorisi 1, 3 ve 6 saat önceden tahmin edildi. On üç model aynı kurallarla eğitildi ve eğitimde
+> kullanılmayan dört sis sezonunda sınandı. En iyi CSI 0,73, 0,47 ve 0,34 oldu, kalıcılık 0,65, 0,32 ve 0,13'te
+> kaldı. Fark, 1 saatlik analog tahmin dışında istatistiksel olarak anlamlıdır. LightGBM 1 saatte resmî METAR
+> TREND tahminini de CSI'da 0,106 farkla geçti. Sistem 29 Ekim 2026'dan beri gerçek zamanlı çalışıyor. İlk 46
+> günde beş düşük görüş olayının üçü için önceden uyarı verdi. 2 saatten itibaren kalıcılıktan iyi sonuç aldı,
+> ancak beş olay bu farkı istatistiksel olarak göstermeye yetmiyor.
+>
+> Makale: [`report/Esenboga_DusukGorus_Tahmini_IEEE_TR.pdf`](report/Esenboga_DusukGorus_Tahmini_IEEE_TR.pdf) ·
+> Sunum: [`presentation/Esenboga_Sunum_TR.pptx`](presentation/Esenboga_Sunum_TR.pptx) ·
+> TÜBİTAK 2209-A öneri taslağı: [`report/TUBITAK_2209A_Proje_Onerisi.pdf`](report/TUBITAK_2209A_Proje_Onerisi.pdf) ·
+> Canlı sayfa: **https://atasakik.github.io/esenboga-fog-nowcasting/**
 
 ## Key results (test seasons 2022/23–2025/26, never used for training or tuning)
 
 | Fog (VIS < 1000 m) | 1 h | 3 h | 6 h |
 |---|---|---|---|
-| Best CSI (technique) | **0.729** (ensemble, LightGBM) | **0.472** (LSTM) | **0.341** (ensemble) |
+| Best CSI (model) | **0.729** (ensemble, LightGBM) | **0.472** (LSTM) | **0.341** (ensemble) |
 | Persistence CSI | 0.652 | 0.321 | 0.129 |
-| Best PR-AUC (technique) | 0.899 (ensemble) | 0.685 (GRU) | 0.517 (GRU) |
+| Best PR-AUC (model) | 0.899 (ensemble) | 0.685 (GRU) | 0.517 (GRU) |
 | Best Brier skill score | 0.742 | 0.463 | 0.317 |
 
-* Benchmark of 13 techniques: the greedy ensemble ranks first overall (mean rank 2.3), then LightGBM (3.9),
-  LSTM (4.5) and random forest (4.8). Trees and the glass-box EBM lead at 1 h, recurrent networks at 3–6 h;
-  most differences among the leaders are not significant (Holm-adjusted day-block bootstrap), while every
-  technique outscores persistence, the forecaster's rule of thumb and the TREND (significantly so against
-  persistence for all but the analog forecast at 1 h).
-* At 1 h LightGBM beats the official METAR TREND: ΔCSI = **+0.106** [0.073, 0.138].
+* Of the 13 models the greedy ensemble ranks first overall (mean rank 2.3), then LightGBM (3.9), LSTM (4.5) and
+  random forest (4.8). Trees and the EBM lead at 1 h, recurrent networks at 3–6 h; most differences among the
+  leaders are not significant (Holm-adjusted day-block bootstrap). Every model outscores persistence, the
+  forecaster's rule and the TREND, significantly so against persistence except for the analog forecast at 1 h.
+* At 1 h LightGBM beats the official METAR TREND: ΔCSI = **+0.106** [0.073, 0.138]. In the 94 half-hour slots of
+  the test seasons in which fog formed within an hour, the TREND announced none (prevailing reading) or 9
+  (worst-case reading) and LightGBM 22; of the 94 in which fog cleared, the TREND announced 10 and LightGBM 46.
 * Relative economic value at a cost/loss ratio of 0.05: 0.89 / 0.77 / 0.70 for the ensemble vs
   0.78 / 0.46 / 0.19 for persistence (1 / 3 / 6 h).
 * ILS categories: RPSS 0.64 / 0.43 / 0.28 at 1 / 3 / 6 h for the ensemble (persistence 0.43 / −0.17 / −0.70).
 * SHAP: the current humidity/visibility state dominates at 1 h (78% of attribution); at 6 h the
-  solar cycle (28%) and boundary-layer memory (21%) take over — the physics of radiation fog.
-* The data set reproduces the published climatology: 819.5 fog hours in 2011–2020 (≈800 h in
+  solar cycle (28%) and boundary-layer memory (21%) gain weight.
+* The data set reproduces the published climatology: 819.5 fog hours in 2011–2020 (802 h in
   Koyuncu et al., 2022), 94.6% of fog in October–February, RVR ≤ 350 m in 55.5% of fog cases.
 
 ## Real-time verification (first 46 days of the 2026/27 fog season)
@@ -78,7 +77,7 @@ them CAT III (RVR 225–275 m), and one snowfall.
 ![Real-time record of the 2026/27 fog season](results/figures/en/live_season.png)
 
 ![Fog climate of LTAC](results/figures/en/climatology.png)
-![Benchmark of the thirteen techniques](results/figures/en/benchmark.png)
+![Comparison of the thirteen models](results/figures/en/benchmark.png)
 ![Precision–recall curves](results/figures/en/pr_curves.png)
 
 ## Deliverables
@@ -87,8 +86,7 @@ them CAT III (RVR 225–275 m), and one snowfall.
 |---|---|---|
 | IEEE Transactions-format paper | [`report/Esenboga_LowVisibility_Nowcasting_IEEE_EN.pdf`](report/Esenboga_LowVisibility_Nowcasting_IEEE_EN.pdf) (`.docx` alongside) | [`report/Esenboga_DusukGorus_Tahmini_IEEE_TR.pdf`](report/Esenboga_DusukGorus_Tahmini_IEEE_TR.pdf) |
 | TÜBİTAK 2209-A proposal draft | – | [`report/TUBITAK_2209A_Proje_Onerisi.pdf`](report/TUBITAK_2209A_Proje_Onerisi.pdf) (`.docx` alongside) |
-| Plain-language summary | – | [`report/Herkes_Icin_Ozet.pdf`](report/Herkes_Icin_Ozet.pdf) |
-| Presentation (16 slides, speaker notes) | [`presentation/Esenboga_Presentation_EN.pptx`](presentation/Esenboga_Presentation_EN.pptx) | [`presentation/Esenboga_Sunum_TR.pptx`](presentation/Esenboga_Sunum_TR.pptx) |
+| Presentation (18 slides, speaker notes) | [`presentation/Esenboga_Presentation_EN.pptx`](presentation/Esenboga_Presentation_EN.pptx) | [`presentation/Esenboga_Sunum_TR.pptx`](presentation/Esenboga_Sunum_TR.pptx) |
 | Figures | `results/figures/en/` | `results/figures/tr/` |
 
 ## Repository layout
@@ -96,12 +94,12 @@ them CAT III (RVR 225–275 m), and one snowfall.
 ```
 src/esenboga/      decoder (metar.py, taf.py), data assembly & QC, features, models, metrics,
                    deep models, baselines (persistence/TREND/TAF), inference for the web app
-scripts/           01_prepare_data … 10_benchmark (pipeline steps; order in run_all.ps1)
+scripts/           01_prepare_data … 12_trend_transitions (pipeline steps; order in run_all.ps1)
 app/               FastAPI server, live prediction log (SQLite) and the dashboard (HTML/CSS/JS)
 data/              raw archives (METAR/SPECI, TAF) and processed features/targets — see data/README.md
 models/            trained & calibrated models (joblib), tuned hyper-parameters
 results/           tables (CSV/JSON), predictions, figures (EN/TR)
-report/            paper sources (content_en/tr.md), proposal_tr.md, summary_tr.md, builders, references
+report/            paper sources (content_en/tr.md), proposal_tr.md, builders, references
 presentation/      deck generator (pptxgenjs) and the decks
 tests/             parser, TAF, solar-geometry and look-ahead leakage tests
 ```
@@ -118,7 +116,7 @@ Individual steps: `python scripts/01_prepare_data.py`, `python -m pytest tests`,
 `python scripts/02_train_tabular.py`, `python scripts/03_train_deep.py`, `python scripts/09_ensemble.py`,
 `python scripts/05_evaluate.py`, `python scripts/10_benchmark.py`, `python scripts/06_shap.py`,
 `python scripts/07_figures.py`, `python scripts/08_operational_replay.py`, `python scripts/11_live_season.py`,
-`python report/build_paper.py`
+`python scripts/12_trend_transitions.py`, `python report/build_paper.py`
 and `python report/build_docs.py` (both require MS Word for the PDF export).
 
 ## Live dashboard (serverless, free)

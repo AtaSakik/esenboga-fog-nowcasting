@@ -7,12 +7,14 @@ pyarrow>=17
 # Gradient boosting / tuning / imbalance
 xgboost>=3.0
 lightgbm>=4.5
+catboost>=1.2
 optuna>=4.0
 imbalanced-learn>=0.13
 # Deep learning (install the CUDA build from https://pytorch.org if a GPU is available)
 torch>=2.6
 # Explainability & plotting
 shap>=0.46
+interpret>=0.6
 matplotlib>=3.9
 seaborn>=0.13
 # Data download
