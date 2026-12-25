@@ -164,8 +164,8 @@ newSection(tr ? "Giriş" : "Introduction");
 }
 {
   const s = slide("CONTENT", tr ? "Daha önce neler yapıldı?" : "What has been done before?",
-    tr ? "Esenboğa'nın sis klimatolojisi iyi biliniyor; Çamalan ve arkadaşları 2010'da havalimanı için tahmin modeli kurulmasını önermiş. Makine öğrenmesini deneyen üç çalışma buldum: Akbayır'ın yüksek lisans ve doktora tezleri ile Oğuz ve Pekin'in yapay sinir ağı. Üçünde de tahminin kaç saat sonrasına ait olduğu yazmıyor, kalıcılıkla ya da resmî tahminle karşılaştırma da yok. Kalıcılık, havanın değişmeyeceğini varsaymak demek. Yurt dışında bizim problemimize en yakın çalışmalar Viyana'da yapılmış. TREND ile karşılaştırma yapan tek makine öğrenmesi çalışmasını Slovakya'da buldum, o da yalnızca 30 dakika için."
-       : "The fog climatology of Esenboğa is well known, and in 2010 Çamalan et al. recommended building a forecasting model for the airport. I found three studies that tried machine learning: the master's and doctoral theses of Akbayır, and the neural network of Oğuz and Pekin. None of them says how many hours ahead the forecast is made, and none compares it with persistence or the official forecast. Persistence means assuming that the weather will not change. Abroad, the studies closest to our problem were done in Vienna. The only machine learning study I found that compares with the TREND is from Slovakia, and only for 30 minutes ahead.");
+    tr ? "Esenboğa'nın sis klimatolojisi iyi biliniyor. Çamalan ve arkadaşları sislerin yüzde 75'inin radyasyon sisi olduğunu bulmuş. Makine öğrenmesini deneyen üç çalışma buldum: Akbayır'ın yüksek lisans ve doktora tezleri ile Oğuz ve Pekin'in yapay sinir ağı. Üçünde de tahminin kaç saat sonrasına ait olduğu yazmıyor, kalıcılıkla ya da resmî tahminle karşılaştırma da yok. Kalıcılık, havanın değişmeyeceğini varsaymak demek. Yurt dışında bizim problemimize en yakın çalışmalar Viyana'da yapılmış. TREND ile karşılaştırma yapan tek makine öğrenmesi çalışmasını Slovakya'da buldum, o da yalnızca 30 dakika için."
+       : "The fog climatology of Esenboğa is well known. Çamalan et al. found that 75 percent of the fogs are radiation fog. I found three studies that tried machine learning: the master's and doctoral theses of Akbayır, and the neural network of Oğuz and Pekin. None of them says how many hours ahead the forecast is made, and none compares it with persistence or the official forecast. Persistence means assuming that the weather will not change. Abroad, the studies closest to our problem were done in Vienna. The only machine learning study I found that compares with the TREND is from Slovakia, and only for 30 minutes ahead.");
   const H = (t) => ({ text: t, options: { bold: true, color: HEX.lt1, fill: { color: HEX.dk1 } } });
   const gap = { fill: { color: "FFF4CC" } }, own = { bold: true, fill: { color: "DCEAF5" } };
   const rows = tr
@@ -173,7 +173,7 @@ newSection(tr ? "Giriş" : "Introduction");
        ["Akbayır (2017)", "67 havalimanı, BayesNet ve dört sınıflandırıcı", "belirtilmemiş", "yok", gap],
        ["Oğuz ve Pekin (2019)", "Esenboğa, yapay sinir ağı", "belirtilmemiş", "yok", gap],
        ["Akbayır (2025)", "Türkiye'deki tüm havalimanları, altı model", "belirtilmemiş", "yok", gap],
-       ["Hansen (2007)", "190 Kanada havalimanı, analog tahmin", "0–24 sa", "kalıcılık, TAF", {}],
+       ["Hansen (2007)", "190 Kanada havalimanı, analog tahmin", "1–24 sa", "kalıcılık, TAF", {}],
        ["Kneringer (2019), Dietz (2019)", "Viyana, düşük görüş kategorileri", "0,5 sa – 14 gün", "kalıcılık, tahminciler", {}],
        ["Bartok vd. (2022)", "Poprad-Tatry, rasat ve kamera", "0,5 sa", "klimatoloji, TREND", {}],
        ["Cerda Castillo (2025)", "11 havalimanı, XGBoost", "2, 3, 6 sa", "TAF", {}],
@@ -182,7 +182,7 @@ newSection(tr ? "Giriş" : "Introduction");
        ["Akbayır (2017)", "67 airports, BayesNet and four classifiers", "not stated", "none", gap],
        ["Oğuz and Pekin (2019)", "Esenboğa, neural network", "not stated", "none", gap],
        ["Akbayır (2025)", "all airports in Türkiye, six models", "not stated", "none", gap],
-       ["Hansen (2007)", "190 Canadian airports, analog forecast", "0–24 h", "persistence, TAF", {}],
+       ["Hansen (2007)", "190 Canadian airports, analog forecast", "1–24 h", "persistence, TAF", {}],
        ["Kneringer (2019), Dietz (2019)", "Vienna, low-visibility categories", "0.5 h – 14 days", "persistence, forecasters", {}],
        ["Bartok et al. (2022)", "Poprad-Tatry, reports and cameras", "0.5 h", "climatology, TREND", {}],
        ["Cerda Castillo (2025)", "11 airports, XGBoost", "2, 3, 6 h", "TAF", {}],
