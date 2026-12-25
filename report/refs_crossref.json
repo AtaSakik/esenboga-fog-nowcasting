@@ -391,6 +391,14 @@
     "container": "Nature",
     "ieee": "N. Hollmann et al., “Accurate predictions on small data with a tabular foundation model,” Nature, vol. 637, no. 8045, pp. 319–326, Jan. 2025, doi: 10.1038/s41586-024-08328-6."
   },
+  "platt2000": {
+    "doi": "10.7551/mitpress/1113.003.0008",
+    "verified": true,
+    "type": "book-chapter",
+    "title": "Probabilities for SV Machines",
+    "container": "Advances in Large-Margin Classifiers",
+    "ieee": "J. C. Platt, “Probabilities for SV Machines,” Advances in Large-Margin Classifiers, pp. 61–74, Sep. 2000, doi: 10.7551/mitpress/1113.003.0008."
+  },
   "koyuncu2022": {
     "doi": "10.1002/joc.7728",
     "verified": true,

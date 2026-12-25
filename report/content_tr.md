@@ -2,19 +2,18 @@
 title: Ankara Esenboğa Havalimanı'nda Sis ve Düşük Görüş Koşullarının Açıklanabilir Makine Öğrenmesiyle Kısa Vadeli Tahmini
 authors: Ata Sakik
 abstract: Ankara Esenboğa Havalimanı'ndaki (LTAC) sis gözlemlerinin yarısından fazlasında pist görüş mesafesi 350 m ya da daha azdır. Havalimanı için daha önce kurulan makine öğrenmesi modellerinde tahminin kaç saat önceden verildiği belirtilmemiş, sonuçlar resmî tahminlerle karşılaştırılmamıştır. Bu çalışmada 2005–2026 yıllarının METAR/SPECI rasatları kullanılarak görüşün 1000 m'nin altına inmesi 1, 3 ve 6 saat önceden tahmin edildi. On üç model aynı kurallarla eğitildi ve eğitimde kullanılmayan dört sis sezonunda sınandı. En iyi modellerin kritik başarı indeksi (CSI) 1, 3 ve 6 saat için 0,73, 0,47 ve 0,34'tür. Havanın değişmeyeceğini varsayan kalıcılık tahmininde bu değerler 0,65, 0,32 ve 0,13'te kalmıştır ve aradaki fark, 1 saatlik analog tahmin dışında istatistiksel olarak anlamlıdır. LightGBM, 1 saatte resmî TREND tahminini de 0,106 farkla geçti. SHAP analizine göre 1 saatlik tahmini o anki nem ve görüş belirler, 6 saatlik tahminde ise Güneş'in konumu ile önceki saatlerin nemi ağırlık kazanır. Sistem 29 Ekim 2026'dan beri gerçek zamanlı çalışmaktadır. İlk 46 günde yaşanan beş düşük görüş olayının üçü için önceden uyarı verdi, bir kar yağışını ise kaçırdı. Bu dönemde 2–6 saatlik tahminler kalıcılıktan iyi sonuç verdi, ancak beş olay bu farkı istatistiksel olarak göstermeye yetmemektedir.
-keywords: Açıklanabilir yapay zekâ, düşük görüş, gradyan artırma, havacılık meteorolojisi, kısa vadeli tahmin, makine öğrenmesi, METAR, pist görüş mesafesi, sis.
-footnote: Bu çalışma, Ankara Üniversitesi Yazılım Mühendisliği Bölümü YMH453 Makine Öğrenmesi dersinin 2026–2027 güz dönemi projesi olarak hazırlanmıştır. Veri seti, kaynak kod, eğitilmiş modeller ve web uygulaması https://github.com/AtaSakik/esenboga-fog-nowcasting adresindedir.
- A. Sakik, Ankara Üniversitesi Yazılım Mühendisliği Bölümü 4. sınıf öğrencisidir, Ankara, Türkiye (öğrenci no. 25290085; e-posta: atasakik0077@hotmail.com).
+keywords: Açıklanabilir yapay zekâ, havacılık meteorolojisi, kısa vadeli tahmin, makine öğrenmesi, sis.
+footnote: Bu çalışma, Ankara Üniversitesi Yazılım Mühendisliği Bölümü YMH453 Makine Öğrenmesi dersi kapsamında hazırlanmıştır.
+ A. Sakik, Ankara Üniversitesi Yazılım Mühendisliği Bölümü, Ankara, Türkiye (e-posta: atasakik0077@hotmail.com).
 header: YMH453 MAKİNE ÖĞRENMESİ DÖNEM PROJESİ, ANKARA ÜNİVERSİTESİ, 2026
-bio: Ata Sakik|Ankara Üniversitesi Yazılım Mühendisliği Bölümü'nde 4. sınıf lisans öğrencisidir. Pilotluk okumak istemektedir ve bu çalışmanın konusunu havacılığa olan ilgisi nedeniyle seçmiştir. Makine öğrenmesi ve bunun havacılık meteorolojisindeki uygulamalarıyla ilgilenmektedir.
 ---
 # Giriş
 
 Sis, yer seviyesinde görüşün 1000 m'nin altına inmesidir ve havacılığı en çok aksatan hava olaylarından biridir [@gultepe2007; @haeffelin2010]. Görüş ya da pist görüş mesafesi (RVR) aletli iniş sisteminin (ILS) izin verdiği sınırın altına düştüğünde havalimanı düşük görüş prosedürlerine geçer. Saatlik iniş sayısı azalır, gecikmeler başlar ve bazı uçuşlar başka meydanlara yönlendirilir [@kneringer2019; @dalmau2025].
 
-Esenboğa (LTAC) bu sorunu her kış yaşayan bir havalimanıdır. Çamalan vd. [@camalan2010] 2000–2009 rasatlarını inceleyerek sislerin yaklaşık %89'unun ekim–şubat arasına düştüğünü bulmuş ve havalimanı için sis tahmin modelleri geliştirilmesini önermiştir. Koyuncu vd. [@koyuncu2022] ise 2011–2020 döneminde 802 saat sis saymış, Aralık 2019'daki tek bir olayın yaklaşık üç gün sürdüğünü bildirmiştir.
+Esenboğa (LTAC) bu sorunu her kış yaşayan bir havalimanıdır. Çamalan vd. [@camalan2010] 2000–2009 rasatlarını inceleyerek sislerin yaklaşık %89'unun ekim–şubat arasına düştüğünü bulmuştur. Koyuncu vd. [@koyuncu2022] ise 2011–2020 döneminde 802 saat sis saymış, Aralık 2019'daki tek bir olayın yaklaşık 56 saat sürdüğünü bildirmiştir.
 
-Esenboğa'da hava yarım saatte bir METAR ile raporlanır; tahminci bu raporun sonuna iki saatlik kısa bir tahmin (TREND) ekler, günde dört kez de 24 saatlik meydan tahmini (TAF) yayımlar. Bunların yanında çok basit bir rakip daha vardır: şu an sis varsa bir saat sonra da vardır. Kalıcılık (persistence) denen bu varsayım kısa sürelerde iyi çalışır, çünkü art arda gelen rasatlar çoğunlukla birbirine benzer. Bir sis modelinin işe yarayıp yaramadığı da ancak bu üç tahminle karşılaştırıldığında anlaşılır.
+Esenboğa'da hava yarım saatte bir METAR ile raporlanır; tahminci bu raporun sonuna iki saatlik kısa bir tahmin (TREND) ekler, günde dört kez de 24 saatlik meydan tahmini (TAF) yayımlar. En basit tahmin ise kalıcılıktır (persistence): havanın değişmeyeceği, şu an sis varsa bir saat sonra da olacağı varsayılır. Kalıcılık kısa sürelerde iyi çalışır, çünkü art arda gelen rasatlar çoğunlukla birbirine benzer. Bir sis modelinin yararı ancak bu üç tahminle karşılaştırıldığında anlaşılır.
 
 Esenboğa için makine öğrenmesi daha önce üç çalışmada denenmiştir [@akbayir2017; @oguz2019; @akbayir2025]. Bu çalışmaların hiçbirinde tahminin kaç saat sonrasına ait olduğu yazmaz, kalıcılıkla ya da resmî tahminlerle bir karşılaştırma da bulunmaz (Bölüm II-A). Bu nedenle üç soru açık kalmıştır. Yalnızca havalimanının kendi rasatlarına bakarak sis kaç saat önceden görülebilir? Böyle bir model, tahmincinin zaten verdiği tahminden iyi midir? Bu iş için hangi model uygundur?
 
@@ -40,15 +39,15 @@ Makalenin II. bölümünde önceki çalışmalar, III. bölümünde veri, IV. b�
 
 ## Esenboğa ve Türkiye'deki Çalışmalar
 
-Esenboğa'nın sis klimatolojisi iyi bilinmektedir. Çamalan vd. [@camalan2010] sisli günlerin %75'inde radyasyon sisi görüldüğünü ve gözlemlerin çoğunda RVR'nin CAT III aralığına, yani 350 m'nin altına indiğini göstermiştir. Koyuncu vd. [@koyuncu2022] aynı incelemeyi 2011–2020 için yineleyerek Aralık 2019'daki uzun olayı durağan bir yüksek basınca ve yere yakın kuvvetli bir inversiyona bağlamıştır. Tek [@tek2024] altı havalimanında sisin başlama, kritik ve dağılma evrelerini CAT sınırlarına göre ayırmış, Esenboğa için en riskli saatleri 04:30–07:00 UTC olarak bulmuştur. Ülke genelinde ise Baltacı vd. [@baltaci2022] 105 istasyonun 2014–2019 kayıtlarını inceleyip radyasyon sisinin kışın iç ve doğu bölgelerde sık görüldüğünü bildirmiştir.
+Esenboğa'nın sis klimatolojisi iyi bilinmektedir. Çamalan vd. [@camalan2010] sislerin %75'inin radyasyon sisi olduğunu ve sis gözlemlerinin yarıdan fazlasında RVR'nin 350 m'nin altına indiğini göstermiştir. Koyuncu vd. [@koyuncu2022] aynı incelemeyi 2011–2020 için yineleyerek radyasyon sisinin payını %62 bulmuş, Aralık 2019'daki uzun olayı Ankara çevresinde güçlenen yüksek basınca ve çok kararlı havaya bağlamıştır. Tek [@tek2024] altı havalimanında sisin başlama, kritik ve dağılma evrelerini CAT sınırlarına göre ayırmış, Esenboğa için en riskli saatleri 04:30–07:00 UTC olarak bulmuştur. Ülke genelinde ise Baltacı vd. [@baltaci2022] 105 istasyonun 2014–2019 kayıtlarını inceleyip radyasyon sisinin kışın iç ve doğu bölgelerde sık görüldüğünü bildirmiştir.
 
 Tahmin çalışmaları daha yenidir. Akbayır [@akbayir2017] yüksek lisans tezinde 67 havalimanının 2011–2016 rasatlarına WEKA yazılımındaki beş sınıflandırıcıyı uygulamış, Esenboğa'da en iyi sonucu 0,743 başarı oranıyla BayesNet'ten almıştır. Oğuz ve Pekin [@oguz2019] sıcaklık, çiy noktası, basınç, rüzgâr ve nemden görüşü hesaplayan bir yapay sinir ağı kurmuştur. Ağın korelasyonu, eğitimle aynı yıllardan ayrılan 131 gözlemde 0,80 iken hiç görmediği 2016 ve 2017 yıllarında 0,41 ve 0,53'e düşmüştür. Akbayır [@akbayir2025] doktora tezinde konuyu Türkiye'deki bütün havalimanlarına genişletmiş ve 2015–2024 METAR'larıyla altı model kurmuştur. Esenboğa'da en yüksek belirleme katsayısını CatBoost (R² = 0,822), en düşüğünü LightGBM (0,555) vermiştir.
 
-Bu çalışmalar Esenboğa rasatlarının görüş hakkında bilgi taşıdığını göstermiştir. Ancak üçünde de tahminin hangi ana ait olduğu belli değildir. Girdiler ile hedef aynı rasattan alınıyorsa model geleceği tahmin etmiyor, o anki görüşü nem ve rüzgârdan yeniden hesaplıyor demektir. Kalıcılık sonucu da verilmediğinden bu modellerin tahminciye ne kazandıracağı bilinmemektedir. Eskişehir'de ve Sabiha Gökçen'de lojistik regresyon [@aktas2009; @yilmaz2019], Atatürk'te Bayes ağı [@akbayir2016], Batman'da sis kararlılık indeksi [@deniz2024] denenmiştir.
+Bu çalışmalar Esenboğa rasatlarının görüş hakkında bilgi taşıdığını göstermiştir. Ancak üçünde de tahminin hangi ana ait olduğu belli değildir. Girdiler ile hedef aynı rasattan alınıyorsa model geleceği tahmin etmiyor, o anki görüşü nem ve rüzgârdan yeniden hesaplıyor demektir. Kalıcılık sonucu da verilmediğinden bu modellerin tahminciye ne kazandıracağı bilinmemektedir. Eskişehir'de ve Sabiha Gökçen'de lojistik regresyon [@aktas2009; @yilmaz2019], Batman'da sis kararlılık indeksi [@deniz2024] denenmiştir.
 
 ## Havalimanlarında Kısa Vadeli Görüş Tahmini
 
-Yalnızca yer rasatlarına dayanan tahmin fikri eskidir. Vislocky ve Fritsch [@vislocky1997] ABD'de çevre istasyonların rasatlarını kullanan bir regresyonun, 1, 3 ve 6 saatlik tahminlerde sayısal modele dayalı istatistiksel ürünü (MOS) geçtiğini göstermiştir. Leyton ve Fritsch [@leyton2003] daha sonra istasyon ağını sıklaştırmanın etkisine bakmıştır. Yapay sinir ağları önce Milano'da [@pasini2001], ardından Canberra'da [@fabbian2007] denenmiş, olasılık üretmek için de kullanılmıştır [@bremnes2007]. Canberra çalışması 44 yıllık kayda dayanır ve sisi 3 ile 18 saat arasında değişen sürelerde ayırt edebilmiştir. Rasatları sayısal model çıktısıyla birleştiren [@marzban2007] ve 15 yıllık topluluk tahminlerinden olasılık üreten [@herman2016] çalışmalar da vardır.
+Yalnızca yer rasatlarına dayanan tahmin fikri eskidir. Vislocky ve Fritsch [@vislocky1997] ABD'de çevre istasyonların rasatlarını kullanan bir regresyonun, 6 saate kadar olan tahminlerde sayısal modele dayalı istatistiksel ürünü (MOS) geçtiğini göstermiştir. Leyton ve Fritsch [@leyton2003] daha sonra istasyon ağını sıklaştırmanın etkisine bakmıştır. Yapay sinir ağları önce Milano'da [@pasini2001], ardından Canberra'da [@fabbian2007] denenmiş, olasılık üretmek için de kullanılmıştır [@bremnes2007]. Canberra çalışması 44 yıllık kayda dayanır ve sisi 3 ile 18 saat arasında değişen sürelerde ayırt edebilmiştir. Rasatları sayısal model çıktısıyla birleştiren [@marzban2007] ve 15 yıllık topluluk tahminlerinden olasılık üreten [@herman2016] çalışmalar da vardır.
 
 Bizim problemimize en yakın çalışmalar Viyana'da yapılmıştır. Kneringer vd. [@kneringer2019] düşük görüş prosedürü kategorilerini sıralı lojistik regresyonla 30 dakika ile 2 saat önceden tahmin etmiş, hem kalıcılığı hem insan tahmincileri geçmiştir. Aynı ekip karar ağaçlarına geçtiğinde sonuçlar daha da iyileşmiştir [@dietz2019a; @dietz2019b]. Dietz vd. [@dietz2019b], ilk iki saatte en çok yerel rasatların işe yaradığını, yedi saatten sonra ise sayısal hava tahmininin ağır bastığını da göstermiştir.
 
@@ -70,11 +69,11 @@ Tablo @tab:lit bu makaleye en yakın çalışmaları özetlemektedir. Son iki s�
 
 ## Esenboğa'nın Sis İklimi
 
-Esenboğa (40,13° K, 32,99° D) şehir merkezinin yaklaşık 28 km kuzeydoğusunda, 953 m yükseklikteki bir platodadır. Uzun kış geceleri, sık görülen yüksek basınç ve kar örtüsü yerin soğumasını kolaylaştırır, cephe geçişlerinden sonra havada kalan nem de buna eklenince sis için gereken koşullar tamamlanır [@camalan2010; @koyuncu2022].
+Esenboğa (40,13° K, 32,99° D) şehir merkezinin yaklaşık 28 km kuzeydoğusunda, 953 m yükseklikteki bir platodadır. Uzun kış geceleri ve sık görülen yüksek basınç yerin soğumasını kolaylaştırır, bu koşullar radyasyon sisine elverişlidir [@camalan2010; @koyuncu2022].
 
 Sis burada bir kış olayıdır (Şekil @fig:clim). Görüşün 1000 m'nin altında olduğu gözlemlerin %94,6'sı ekim–şubat arasındadır. Sıklık aralıkta %4,3, ocakta %3,7 iken haziran–eylül arasında neredeyse hiç sis görülmez. Günün en sisli saati yerel saatle 08 (%2,8), en açık saati 15'tir.
 
-Veri setini yayımlanmış klimatolojiyle karşılaştırdık. 2011–2020 için bulduğumuz 819,5 saat, Koyuncu vd.'nin [@koyuncu2022] aynı dönem için verdiği 802 saate yakındır. RVR'nin 350 m ve altında olduğu sis gözlemlerinin payı %55,5 olup bu değer Çamalan vd.'nin [@camalan2010] sislerin çoğunun CAT III aralığına düştüğü bulgusuyla uyuşur.
+Veri setini yayımlanmış klimatolojiyle karşılaştırdık. 2011–2020 için bulduğumuz 819,5 saat, Koyuncu vd.'nin [@koyuncu2022] aynı dönem için verdiği 802 saate yakındır. RVR'nin 350 m ve altında olduğu sis gözlemlerinin payı %55,5'tir. Çamalan vd. [@camalan2010] de bu payı yarıdan fazla bulmuştur.
 
 Toplam 537 sis olayının yarısı en çok 2 saat sürmüş, onda biri 9 saati bulmuş ya da geçmiş, en uzunu ise 35,5 saat devam etmiştir. Olayların çoğu bu kadar kısa olunca asıl soru sisin ne zaman başlayıp ne zaman biteceğine dönüşür. Sis yıllar içinde de azalmıştır: 2005–2012'de yılda yaklaşık 130 saat olan toplam süre, 2020–2025'te yaklaşık 50 saate inmiştir.
 
@@ -84,9 +83,9 @@ Toplam 537 sis olayının yarısı en çok 2 saat sürmüş, onda biri 9 saati b
 
 Çalışmada Ocak 2005–Ekim 2026 arasındaki yarım saatlik METAR'lar (her saatin 20. ve 50. dakikası, UTC) ile ara rasatlar (SPECI) kullanıldı. Rasat metinleri Iowa Environmental Mesonet (IEM) arşivinden indirildi [@iem]. Ancak arşivin eski yıllarındaki kayıtların bir bölümü özgün METAR değildir; NCEI'nin Integrated Surface Database arşivinden sonradan üretilmiş, RVR ve TREND gruplarını içermeyen ve görüşü mil adımlarıyla veren kayıtlardır. Bunları atarak oluşan boşlukları Ogimet'teki [@ogimet] özgün metinlerle doldurduk.
 
-Her METAR'ın sonunda tahmincinin 2 saatlik TREND tahmini bulunur (NOSIG, BECMG ya da TEMPO). Geçmiş yılların TAF'larına ise güvenilir biçimde erişemedik. NOAA Aviation Weather Center [@awc] yalnızca son 30 günü verdiği için TAF karşılaştırması gerçek zamanlı dönemle sınırlı kaldı.
+Her METAR'ın sonunda tahmincinin 2 saatlik TREND tahmini bulunur (NOSIG, BECMG ya da TEMPO). NOAA Aviation Weather Center [@awc] TAF'ların yalnızca son 30 gününü verdiği için TAF karşılaştırması gerçek zamanlı dönemle sınırlı kalmıştır.
 
-Rasatları okumak için WMO kodlarına [@wmo306] göre çalışan bir METAR/TAF çözücü yazdık. Çözücü görüşü, her pistin RVR'sini, hava olaylarını, bulutları, sıcaklık ve çiy noktasını, basıncı ve değişim gruplarını ayırır, "NO SIG" ya da "Q1 015" gibi sık yapılan yazım hatalarını da düzeltir. Kalite kontrolünde bozuk rasatlar çıkarıldı, fiziksel sınırların dışında kalan değerler ve tekil sıçramalar silindi. Veri setinin özeti Tablo @tab:data'dedir.
+Rasatları okumak için WMO kodlarına [@wmo306] göre çalışan bir METAR/TAF çözücü yazdık. Çözücü görüşü, her pistin RVR'sini, hava olaylarını, bulutları, sıcaklık ve çiy noktasını, basıncı ve değişim gruplarını ayırır, sık yapılan yazım hatalarını da düzeltir. Kalite kontrolünde bozuk rasatlar çıkarıldı, fiziksel sınırların dışında kalan değerler ve tekil sıçramalar silindi. Veri setinin özeti Tablo @tab:data'dedir.
 
 {{table:data_summary|col}}{#tab:data}
 
@@ -138,13 +137,13 @@ Kod Python ile, scikit-learn [@pedregosa2011] ve PyTorch [@paszke2019] kullanıl
 
 Sis gözlemlerin yalnızca %1,0'ını oluşturur, RVR'nin 350 m'nin altına indiği durumlar %0,6'dır. Böyle seyrek olaylarda sık başvurulan çözüm eğitim verisini dengelemektir [@he2009]. Bunun işe yarayıp yaramadığını LR ve LightGBM üzerinde dört seçenekle denedik: veriyi olduğu gibi bırakmak, sınıf ağırlığı vermek, SMOTE [@chawla2002] ve rastgele alt örnekleme.
 
-Ağırlıklandırma ve örnekleme olasılıkları bozduğu için her model eğitimden sonra kalibre edildi. Kalibrasyonsuz bırakma, Platt ölçeklemesi [@platt1999] ve izotonik regresyondan [@zadrozny2002] hangisinin kullanılacağı, bir sezonu dışarıda bırakan çapraz doğrulamadaki Brier skoruna göre belirlendi [@niculescu2005]. Uyarı eşiği $\tau_{h}$, doğrulama kümesinde CSI'yı en büyük yapan değerdir.
+Ağırlıklandırma ve örnekleme olasılıkları bozduğu için her model eğitimden sonra kalibre edildi. Kalibrasyonsuz bırakma, Platt ölçeklemesi [@platt2000] ve izotonik regresyondan [@zadrozny2002] hangisinin kullanılacağı, bir sezonu dışarıda bırakan çapraz doğrulamadaki Brier skoruna göre belirlendi [@niculescu2005]. Uyarı eşiği $\tau_{h}$, doğrulama kümesinde CSI'yı en büyük yapan değerdir.
 
 ## Eğitim, Doğrulama ve Test
 
 Veri zaman sırasına göre bölündü (Tablo @tab:split). Modeller 2019 yazına kadar olan kayıtlarla eğitildi, ayarlar sonraki üç sezonda seçildi, sonuçlar 2022/23–2025/26 sezonlarında ölçüldü. Temmuz 2026'dan sonrası operasyonel değerlendirmeye ayrıldı. Rastgele bölme burada yanıltıcı olurdu, çünkü aynı sisin art arda gelen yarım saatleri neredeyse aynıdır ve biri eğitime, öbürü teste düştüğünde model ezberlediği olayı tahmin etmiş gibi görünür [@kaufman2012; @vorndran2022].
 
-Hiperparametre, kalibrasyon ve eşik kararlarının hiçbirinde test sezonları kullanılmadı. Sızıntıya karşı iki de otomatik test yazdık: ilki $t$'den sonraki bütün rasatlar silindiğinde özniteliklerin değişmediğini, ikincisi hedefin $t$ anındaki gözlemi yeniden kullanmadığını denetler.
+Hiperparametre, kalibrasyon ve eşik kararlarının hiçbirinde test sezonları kullanılmadı. Sızıntı olmadığı ayrıca denetlendi: $t$'den sonraki bütün rasatlar silindiğinde öznitelikler değişmemekte, hedef de $t$ anındaki gözlemi yeniden kullanmamaktadır.
 
 {{table:splits|col}}{#tab:split}
 
@@ -194,15 +193,15 @@ LightGBM modelleri bir web uygulamasıyla kullanıma açıldı (Şekil @fig:app)
 
 ![col](app_screenshot.png){#fig:app} Erken uyarı uygulaması. Solda durum özeti, gözlenen görüşe göre çizilen pist sahnesi ve önümüzdeki 6 saatin olasılıkları, sağda seçilen saati etkileyen etkenler ve ILS kategorisi vardır.
 
-Herkese açık kopya GitHub Actions üzerinde yarım saatte bir çalışır ve https://atasakik.github.io/esenboga-fog-nowcasting/ adresinde yayımlanır. İlk gün zamanlama sorun çıkardı: GitHub'ın kendi zamanlayıcısı on bir saatte yalnızca iki kez çalışınca çalıştırmaları dış bir zamanlayıcıya bağladık. Rutin rasatlar da veri servisine gözlemden 8–17 dakika sonra düştüğünden çalıştırmalar her saatin 10. ve 40. dakikasına alındı. Yine de atlanan bir an olursa sonraki çalıştırma onu, yalnızca o ana kadarki rasatları kullanarak sonradan hesaplar; bu tahminler ayrı işaretlenir ve gerçek zamanlı skorlara katılmaz.
+Tahminler yarım saatte bir, yeni METAR veri servisine ulaştıktan sonra yenilenir; bu gecikme gözlemden sonra 8–17 dakikadır. Atlanan bir tahmin anı, yalnızca o ana kadarki rasatlar kullanılarak sonradan hesaplanır. Bu tahminler ayrı işaretlenir ve gerçek zamanlı skorlara katılmaz.
 
 # Bulgular
 
 ## Genel Başarım
 
-Test sezonlarında 70 037 tahmin anı ve 446 sis dilimi vardır. Topluluk da LightGBM de 1 saat önceden bu dilimlerin 368'ini bildi ve 59 kez boşuna uyardı. Kalıcılık ise 352 dilimi yakalarken 94 yanlış uyarı verdi. CSI olarak fark 0,729'a karşı 0,652'dir (Tablo @tab:main).
+Test sezonlarında 70 037 tahmin anı ve 446 sis dilimi vardır. Topluluk da LightGBM de 1 saat önceden bu dilimlerin 368'ini yakaladı ve 59 yanlış uyarı verdi. Kalıcılıkta bu sayılar 352 ve 94'tür. CSI olarak fark 0,729'a karşı 0,652'dir (Tablo @tab:main).
 
-Süre uzadıkça kalıcılık modellerden çok daha hızlı zayıflamaktadır (Şekil @fig:lead). 3 saatte en iyi CSI 0,472 (LSTM), kalıcılıkta 0,321'dir. 6 saatte topluluk 240, kalıcılık 102 dilimi yakalamış, CSI'lar 0,341 ve 0,129 olmuştur. Buna karşılık topluluğun 6 saatlik uyarılarının yarısından biraz fazlası boşa çıkmıştır (FAR 0,517). LightGBM'in kalıcılığa göre CSI kazancı 1 saatte %12, 3 saatte %45, 6 saatte %130'dur.
+Süre uzadıkça kalıcılık modellerden çok daha hızlı zayıflamaktadır (Şekil @fig:lead). 3 saatte en iyi CSI 0,472 (LSTM), kalıcılıkta 0,321'dir. 6 saatte topluluk 240, kalıcılık 102 dilimi yakalamış, CSI'lar 0,341 ve 0,129 olmuştur. Buna karşılık topluluğun 6 saatlik uyarılarının yarısından biraz fazlası yanlıştır (FAR 0,517). LightGBM'in kalıcılığa göre CSI kazancı 1 saatte %12, 3 saatte %45, 6 saatte %130'dur.
 
 ![col](leadtime.png){#fig:lead} Test sezonlarında LightGBM ve kalıcılığın öngörü süresine göre CSI ve HSS değerleri, 1 saatte METAR TREND. Gölgeli alan 1, 3 ve 6 saatte hesaplanan %95 bootstrap aralığıdır, aradaki değerler enterpole edilmiştir.
 
@@ -228,7 +227,7 @@ Her öngörü süresinde birinci olan bir model yoktur (Tablo @tab:bench). 1 saa
 
 Topluluğun üyeleri öngörü süresine göre değişmiştir. 1 saatte XGBoost, LSTM, CatBoost ve GRU, 6 saatte GRU, XGBoost, Transformer ve CatBoost seçilmiş, 3 saatte dört aileden yedi üye girmiştir. Farklı türden modeller farklı yerde yanıldığı için ortalamaları tek bir modelden daha tutarlı olmaktadır.
 
-Tahminci kuralı 1 saatte 446 dilimin 380'ini yakaladı (POD 0,85), ama bunun için 556 kez boşuna uyardı. CSI'sı 1 ve 3 saatte kalıcılığın da altında kalmış (0,38 ve 0,27), 6 saatte ise 0,15 ile kalıcılığı az farkla geçmiştir.
+Tahminci kuralı 1 saatte 446 dilimin 380'ini yakaladı (POD 0,85), ama bunun karşılığında 556 yanlış uyarı verdi. CSI'sı 1 ve 3 saatte kalıcılığın da altında kalmış (0,38 ve 0,27), 6 saatte ise 0,15 ile kalıcılığı az farkla geçmiştir.
 
 Şekil @fig:value bu skorların kullanıcı için ne anlama geldiğini göstermektedir. Önlem almanın ucuz olduğu bir kullanıcıda ($\alpha$ = 0,05) topluluğun değeri 1, 3 ve 6 saatte 0,89, 0,77 ve 0,70'tir. Kalıcılıkta bu değerler 0,78, 0,46 ve 0,19, 1 saatlik TREND'de 0,74'tür. $\alpha$ = 0,2 olduğunda topluluk 0,81, 0,55 ve 0,39'da kalırken kalıcılık 3 saatte 0,36'ya, 6 saatte 0,04'e iner. Olasılık veren bir modelde her kullanıcı kendi eşiğini seçebilir, evet–hayır diyen bir tahminde bu olanak yoktur.
 
@@ -298,9 +297,9 @@ Yeniden oluşmadan yarım saat önce, 16:20 UTC'de görüş 1200 m iken 3 saatli
 
 ## Gerçek Zamanlı Sonuçlar
 
-Canlı sistem iki yoldan denetlendi. Temmuz–Ekim 2026 arşivi web uygulamasının koduyla yeniden oynatıldığında her öngörü süresinde 5 727–5 737 tahmin üretildi; bu dönemde sis olmadı, sistem de hiç uyarı vermedi. Ardından 40 rastgele anda öznitelikler canlı sistemin yaptığı gibi baştan hesaplandı ve toplu hesapla aradaki en büyük fark 240 karşılaştırmada 0,0 çıktı.
+Canlı sistemin çevrimdışı çalışmayla aynı tahminleri verdiği 40 rastgele anda denetlendi ve 240 karşılaştırmada fark çıkmadı. Temmuz–Ekim 2026 arşivi aynı kodla yeniden işlendiğinde öngörü süresi başına 5 727–5 737 tahmin üretildi. Bu dönemde sis olmadı, sistem de hiç uyarı vermedi.
 
-Buradaki gerçek zamanlı kayıt 29 Ekim 2026'da başlar ve 15 Aralık 2026 00 UTC'de dondurulmuştur (46,3 gün). 2 224 tahmin anının 2 167'si zamanında, 54'ü sonradan hesaplandı, 3'ü kayboldu. GitHub Actions'ta 2 162 çalıştırma başarılı oldu, 5'i platform hatası yüzünden yarıda kaldı.
+Buradaki gerçek zamanlı kayıt 29 Ekim 2026'da başlar ve 15 Aralık 2026 00 UTC'de dondurulmuştur (46,3 gün). 2 224 tahmin anının 2 167'si zamanında, 54'ü sonradan hesaplandı, 3'ü kayboldu.
 
 Bu dönemde 39 yarım saatlik gözlemde görüş 1000 m'nin altına indi. Bunlar beş olaya karşılık gelir (Tablo @tab:episodes, Şekil @fig:live): dördü sis, biri kardır. Sislerin üçünde RVR 225–275 m'ye düşmüş, yani CAT III gerekmiştir.
 
@@ -312,11 +311,11 @@ Tablo @tab:live gerçek zamanlı 12 985 tahminin sonucunu vermektedir. 2 saatten
 
 {{table:live|col}}{#tab:live}
 
-Beş olayın üçünde başlangıçtan önce uyarı verildi, bunların en erkeni 6 saat önceydi. İzleme seviyesi dört olayı işaretledi. En uzun CAT III sisi (2 numaralı olay) ise habersiz geldi: görüş 30 dakikada 2500 m'den 400 m'ye inmişti ve elde yalnızca 5 saat önceki bir izleme işareti vardı. Test sezonlarında görülen zayıflık böylece canlı kayıtta da ortaya çıktı. Buna karşılık sis bir kez oluştuktan sonra model onu iyi izledi: 2 ve 5 numaralı olayların 24 gözleminden 23'ünü 1 saat önceden bildi. Skorlar yine de test sezonlarındakinden düşüktür (LightGBM 1, 3 ve 6 saatte 0,47, 0,34 ve 0,16, testte 0,73, 0,47 ve 0,30).
+Beş olayın üçünde başlangıçtan önce uyarı verildi, bunların en erkeni 6 saat önceydi. İzleme seviyesi dört olayı işaretledi. En uzun CAT III sisi (2 numaralı olay) için ise uyarı verilemedi: görüş 30 dakikada 2500 m'den 400 m'ye inmişti ve yalnızca 5 saat öncesine ait bir izleme işareti vardı. Test sezonlarında görülen zayıflık böylece canlı kayıtta da ortaya çıktı. Buna karşılık sis bir kez oluştuktan sonra model onu iyi izledi: 2 ve 5 numaralı olayların 24 gözleminden 23'ünü 1 saat önceden bildi. Skorlar yine de test sezonlarındakinden düşüktür (LightGBM 1, 3 ve 6 saatte 0,47, 0,34 ve 0,16, testte 0,73, 0,47 ve 0,30).
 
 ![page](live_season.png){#fig:live} Gerçek zamanlı kayıt, 29 Ekim–14 Aralık 2026 (UTC). (a) Gözlenen görüş, raporlandığında RVR (noktalar) ve numaralı beş olay. Kesikli çizgi 1000 m'dir. (b), (c) 2 numaralı olay ile 4 ve 5 numaralı olaylar: üstte görüş ve RVR, altta her saat için 1, 3 ve 6 saat önce yayımlanan olasılıklar. Dolu işaretler uyarıları (p ≥ τ), gri alanlar 1000 m'nin altındaki görüşü gösterir.
 
-TAF ile iki 30 günlük pencerede karşılaştırma yapılabildi. İlkinde (29 Eylül–30 Ekim 2026, öngörü süresi başına yaklaşık 1 420 tahmin) sis olmadı, ne TAF ne model sis bekledi. İkinci pencere (15 Kasım–14 Aralık) 17 düşük görüş gözlemi içerir (Tablo @tab:taf). Burada TAF'ın en kötü okuması başarılıdır. 1 saatte 17 gözlemin hepsini yakalamış, ancak uyarılarının %55'i boşa çıkmıştır (CSI 0,45). 3 ve 6 saatte de en yüksek CSI onundur (0,30 ve 0,18). 1 saatte en yüksek değer yine kalıcılıktadır (0,55). LightGBM 1, 3 ve 6 saatte 0,33, 0,23 ve 0,04'te kalmış, TAF'ın hâkim okuması ise yalnızca iki gözlemi bilmiştir (1 saatte CSI 0,09).
+TAF ile iki 30 günlük pencerede karşılaştırma yapılabildi. İlkinde (29 Eylül–30 Ekim 2026, öngörü süresi başına yaklaşık 1 420 tahmin) sis olmadı, ne TAF ne model sis bekledi. İkinci pencere (15 Kasım–14 Aralık) 17 düşük görüş gözlemi içerir (Tablo @tab:taf). Burada TAF'ın en kötü okuması başarılıdır. 1 saatte 17 gözlemin hepsini yakalamış, ancak uyarılarının %55'i yanlış çıkmıştır (CSI 0,45). 3 ve 6 saatte de en yüksek CSI onundur (0,30 ve 0,18). 1 saatte en yüksek değer yine kalıcılıktadır (0,55). LightGBM 1, 3 ve 6 saatte 0,33, 0,23 ve 0,04'te kalmış, TAF'ın hâkim okuması ise yalnızca iki gözlemi bilmiştir (1 saatte CSI 0,09).
 
 Bu gözlemlerin yaklaşık yarısı kar olayına aittir. Tahminciler karı neredeyse bir gün önceden, 10 Aralık 10:40 UTC'deki TAF'tan başlayarak duyurmuştu (kar içinde TEMPO 500–1200 m). Sayısal hava tahmini kullanmayan bir model bunu göremez. 12 Aralık sisi için de 11 Aralık 10:40 UTC'den itibaren %40 olasılıkla 500 m verilmişti.
 
@@ -324,30 +323,30 @@ Bu gözlemlerin yaklaşık yarısı kar olayına aittir. Tahminciler karı nered
 
 # Tartışma
 
-Girişteki üç soruya dönelim. Yalnızca havalimanının kendi rasatlarıyla sis 1 saat önceden iyi, 3 saat önceden orta, 6 saat önceden ise zayıf ama kalıcılıktan çok daha iyi tahmin edilebilmektedir. Zor olan sisin sürmesi değil, başlamasıdır. Tek bir noktadaki METAR çevreden gelen nemi ya da yerden birkaç yüz metre yukarıdaki inversiyonu göstermediği için sayısal model, uydu veya tavan ölçer verisi en çok başlangıç tahmininde işe yarayacaktır [@herman2016; @kamangir2021].
+Girişte sorulan ilk sorunun yanıtı şudur: yalnızca havalimanının kendi rasatlarıyla sis 1 saat önceden iyi, 3 saat önceden orta, 6 saat önceden ise zayıf ama kalıcılıktan çok daha iyi tahmin edilebilmektedir. Zor olan sisin sürmesi değil, başlamasıdır. Tek bir noktadaki METAR çevreden gelen nemi ya da yerden birkaç yüz metre yukarıdaki inversiyonu göstermediği için sayısal model, uydu veya tavan ölçer verisi en çok başlangıç tahmininde işe yarayacaktır [@herman2016; @kamangir2021].
 
 İkinci sorunun yanıtı hangi resmî tahminden söz edildiğine bağlıdır. TREND 1 saatte kalıcılıktan neredeyse farksız davranmakta, sisin oluşacağını hemen hiç, dağılacağını da seyrek söylemektedir. Basit bir istatistiksel destek bile burada tahminciye bir şey katabilir. TAF'ta durum farklıdır, çünkü tahminci sayısal modellere de baktığından kar gibi büyük ölçekli bir olayı neredeyse bir gün önceden görebilmiştir. Süre uzadıkça rasatların yerini sayısal tahminin aldığını Dietz vd. [@dietz2019b] Viyana'da da göstermişti. Modelimiz bu nedenle TAF'ın yanında, önümüzdeki birkaç saatin zamanlaması için kullanılmalıdır.
 
-Model seçimi ise görece az fark ettirmiştir. Herhangi bir modelle kalıcılık arasındaki fark, iyi modellerin kendi aralarındaki farktan çok daha büyüktür. 1 saatte ağaç modellerinin önde olması, tablo biçimli veriler hakkında bilinenlerle uyumludur [@grinsztajn2022]. 3–6 saatte yinelemeli ağların öne geçmesi, son 12 saatin gidişinin bu sürelerde daha çok bilgi taşımasıyla açıklanabilir. En tutarlı sonucu topluluk vermiştir, ama bunun için on iki modelin eğitilmesi gerekir. Web uygulamasında LightGBM'in kullanılmasının nedeni budur: genel sıralamada ikincidir, saniyeler içinde eğitilir ve her tahmini tam olarak açıklanabilir.
+Üçüncü soruda, yani model seçiminde fark görece küçüktür. Herhangi bir modelle kalıcılık arasındaki fark, iyi modellerin kendi aralarındaki farktan çok daha büyüktür. 1 saatte ağaç modellerinin önde olması, tablo biçimli veriler hakkında bilinenlerle uyumludur [@grinsztajn2022]. 3–6 saatte yinelemeli ağların öne geçmesi, son 12 saatin gidişinin bu sürelerde daha çok bilgi taşımasıyla açıklanabilir. En tutarlı sonucu topluluk vermiştir, ama bunun için on iki modelin eğitilmesi gerekir. Web uygulamasında LightGBM'in kullanılmasının nedeni budur: genel sıralamada ikincidir, saniyeler içinde eğitilir ve her tahmini tam olarak açıklanabilir.
 
 Sonuçlarımız Esenboğa'daki önceki çalışmalarla doğrudan karşılaştırılamaz. Bunların ikisi görüşün kendisini hesaplamış, üçüncüsü öngörü süresi belirtmeden sisi sınıflandırmıştır. Yine de ortak bir nokta vardır. Oğuz ve Pekin'in [@oguz2019] ağı, görmediği yıllarda belirgin biçimde kötüleşmişti. Bizim gerçek zamanlı skorlarımız da test skorlarının altında kaldı. Eğitimle aynı yıllardan ayrılan bir test kümesi böyle bir kaybı göstermez.
 
-Çalışmanın sınırlarına gelince, tek havalimanı incelenmiş, modellerin başka meydanlara taşınıp taşınamayacağı denenmemiştir [@cerda2025]. TAF karşılaştırması iki aylık veriye dayanır ve bunun yalnızca bir ayında düşük görüş vardır. Gerçek zamanlı kayıtta beş olay bulunmaktadır. Hedefimiz nedenine bakmadan her düşük görüşü saydığı hâlde modeller çoğunlukla radyasyon sisini öğrenmiştir; kara özgü ek öznitelikler, belki de ayrı bir hedef gerekir. Dört test sezonu birbirine yakın modelleri sıralamak için azdır, 250 000 eğitim örneğini örnekleme yapmadan kullanamayan tablo temel modelleri [@hollmann2025] de denenmemiştir. Son olarak, sis 21 yılda azaldığı için modellerin zaman zaman yeniden eğitilmesi gerekecektir.
+Çalışmanın sınırlarına gelince, tek havalimanı incelenmiş, modellerin başka meydanlara taşınıp taşınamayacağı denenmemiştir [@cerda2025]. TAF karşılaştırması iki aylık veriye dayanır ve bunun yalnızca bir ayında düşük görüş vardır. Gerçek zamanlı kayıtta beş olay bulunmaktadır. Hedefimiz nedenine bakmadan her düşük görüşü saydığı hâlde modeller çoğunlukla radyasyon sisini öğrenmiştir; kara özgü ek öznitelikler, belki de ayrı bir hedef gerekir. Dört test sezonu birbirine yakın modelleri sıralamak için azdır. Küçük tablo verileri için geliştirilen yeni temel modeller [@hollmann2025] de denenmemiştir. Son olarak, sis 21 yılda azaldığı için modellerin zaman zaman yeniden eğitilmesi gerekecektir.
 
 # Sonuç
 
 Bu makalede Esenboğa Havalimanı için sis ve düşük görüş, 21,8 yıllık METAR/SPECI rasadı kullanılarak 1, 3 ve 6 saat önceden tahmin edildi. On üç modelin hepsi dört test sezonunun toplamında kalıcılıktan yüksek skor aldı ve bu fark, 1 saatlik analog tahmin dışında istatistiksel olarak anlamlı çıktı. Genel sıralamada topluluk birinci, LightGBM ikinci oldu. LightGBM 1 saatte resmî TREND tahminini de 0,106 CSI farkıyla geçti.
 
-Gerçek zamanlı çalışmanın ilk 46 gününde sistem tahmin anlarının %99,9'unu kapsadı ve beş olayın üçünde önceden uyardı. 2 saatten itibaren kalıcılıktan iyi sonuç aldı, fakat bu üstünlüğün anlamlı olup olmadığını söylemek için daha çok olay gerekmektedir. Kaçırdığı kar yağışı ve habersiz gelen sis, bundan sonra ne yapılacağını da belirlemiştir. Modele sayısal hava tahmini eklenecek, kar ayrı ele alınacak ve kayıt sezon sonuna kadar sürdürülerek TAF ile yeniden karşılaştırılacaktır.
+Gerçek zamanlı çalışmanın ilk 46 gününde sistem tahmin anlarının %99,9'unu kapsadı ve beş olayın üçünde önceden uyardı. 2 saatten itibaren kalıcılıktan iyi sonuç aldı, fakat bu üstünlüğün anlamlı olup olmadığını söylemek için daha çok olay gerekmektedir. Kaçırılan kar yağışı ve uyarı verilemeyen sis sonraki adımları da belirlemektedir: modele sayısal hava tahmini eklenecek, kar ayrı ele alınacak ve kayıt sezon sonuna kadar sürdürülerek TAF ile yeniden karşılaştırılacaktır.
 
 # Ek {-}
 
-Seçilen hiperparametreler Tablo @tab:hp'dedir. Veri seti, çözücü, eğitim ve değerlendirme betikleri, eğitilmiş modeller, Türkçe ve İngilizce şekiller ile web uygulaması https://github.com/AtaSakik/esenboga-fog-nowcasting adresinde bulunur.
+Seçilen hiperparametreler Tablo @tab:hp'dedir. Veri seti, kaynak kod ve eğitilmiş modeller https://github.com/AtaSakik/esenboga-fog-nowcasting adresinde, uygulama https://atasakik.github.io/esenboga-fog-nowcasting/ adresinde açık erişimdedir.
 
 {{table:hyperparams|col}}{#tab:hp}
 
 # Teşekkür {-}
 
-Arşivlerini herkese açan Iowa Environmental Mesonet, Ogimet ve NOAA Aviation Weather Center'a, proje boyunca verdiği destek için YMH453 Makine Öğrenmesi dersinin öğretim üyesine teşekkür ederim.
+Yazar, rasat arşivlerini herkese açan Iowa Environmental Mesonet, Ogimet ve NOAA Aviation Weather Center'a teşekkür eder.
 
 # Kaynaklar {-}

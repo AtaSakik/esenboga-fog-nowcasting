@@ -2,19 +2,18 @@
 title: Explainable Machine Learning-Based Nowcasting of Fog and Low Visibility at Ankara Esenboğa Airport
 authors: Ata Sakik
 abstract: In more than half of the fog observations at Ankara Esenboğa Airport (LTAC), the runway visual range is 350 m or less. The machine learning models built for the airport so far do not state how far ahead they forecast, and their results were not compared with the official forecasts. In this study, METAR/SPECI reports from 2005–2026 were used to forecast visibility below 1000 m at lead times of 1, 3 and 6 h. Thirteen models were trained under the same rules and tested on four fog seasons that were not used in training. The best critical success index (CSI) is 0.73, 0.47 and 0.34 at 1, 3 and 6 h. Persistence, which assumes that the weather will not change, stays at 0.65, 0.32 and 0.13, and the difference is statistically significant except for the analog forecast at 1 h. At 1 h LightGBM also beat the official TREND forecast by 0.106. According to SHAP, the 1-h forecast depends on the current humidity and visibility, while at 6 h the position of the sun and the humidity of the previous hours gain weight. The system has been running in real time since 29 October 2026. In the first 46 days it warned ahead of three of the five low-visibility episodes and missed a snowfall. Its 2–6-h forecasts were better than persistence, but five episodes are not enough to show this statistically.
-keywords: Aviation meteorology, explainable artificial intelligence, fog, gradient boosting, low visibility, machine learning, METAR, nowcasting, runway visual range.
-footnote: This paper was prepared as the term project of the YMH453 Machine Learning course, Department of Software Engineering, Ankara University, in the fall semester of 2026–2027. The data set, source code, trained models and web application are available at https://github.com/AtaSakik/esenboga-fog-nowcasting.
- A. Sakik is a fourth-year undergraduate student with the Department of Software Engineering, Ankara University, Ankara, Türkiye (student no. 25290085; e-mail: atasakik0077@hotmail.com).
+keywords: Aviation meteorology, explainable artificial intelligence, fog, machine learning, nowcasting.
+footnote: This paper was prepared within the YMH453 Machine Learning course of the Department of Software Engineering, Ankara University.
+ A. Sakik is with the Department of Software Engineering, Ankara University, Ankara, Türkiye (e-mail: atasakik0077@hotmail.com).
 header: YMH453 MACHINE LEARNING TERM PROJECT, ANKARA UNIVERSITY, 2026
-bio: Ata Sakik|is a fourth-year undergraduate student in Software Engineering at Ankara University, Ankara, Türkiye. The author hopes to train as a pilot and chose the topic of this study out of an interest in aviation. Further interests include machine learning and its use in aviation meteorology.
 ---
 # Introduction
 
 Fog is a reduction of the visibility near the ground to below 1000 m, and it is one of the weather events that disrupt aviation most [@gultepe2007; @haeffelin2010]. When the visibility or the runway visual range (RVR) falls below the limit allowed by the instrument landing system (ILS), an airport switches to low-visibility procedures. Fewer aircraft can land per hour, delays build up, and some flights are diverted to other airports [@kneringer2019; @dalmau2025].
 
-Esenboğa (LTAC) faces this problem every winter. Çamalan et al. [@camalan2010] studied the reports of 2000–2009, found that about 89% of the fogs occur between October and February, and recommended that fog forecasting models be developed for the airport. Koyuncu et al. [@koyuncu2022] counted 802 h of fog in 2011–2020 and reported that a single episode in December 2019 lasted almost three days.
+Esenboğa (LTAC) faces this problem every winter. Çamalan et al. [@camalan2010] studied the reports of 2000–2009 and found that about 89% of the fogs occur between October and February. Koyuncu et al. [@koyuncu2022] counted 802 h of fog in 2011–2020 and reported that a single episode in December 2019 lasted about 56 h.
 
-The weather at Esenboğa is reported every half hour in a METAR; the forecaster adds a short 2-h forecast (TREND) to the end of the report and issues a 24-h aerodrome forecast (TAF) four times a day. There is also a very simple competitor: if there is fog now, there will be fog in an hour. This assumption is called persistence, and it works well over short periods because successive reports usually look alike. Whether a fog model is of any use can only be judged by comparing it with all three.
+The weather at Esenboğa is reported every half hour in a METAR; the forecaster adds a short 2-h forecast (TREND) to the end of the report and issues a 24-h aerodrome forecast (TAF) four times a day. The simplest forecast is persistence, which assumes that the weather will not change: if there is fog now, there will be fog in an hour. It works well over short periods because successive reports usually look alike. The benefit of a fog model can only be judged by comparing it with all three.
 
 Machine learning has been tried for Esenboğa in three earlier studies [@akbayir2017; @oguz2019; @akbayir2025]. None of them says how many hours ahead the forecast is made, and none includes a comparison with persistence or with the official forecasts (Section II-A). Three questions therefore remain open. How many hours ahead can fog be seen from the airport's own reports alone? Is such a model better than the forecast that the forecaster already gives? Which model suits this task?
 
@@ -40,15 +39,15 @@ Section II covers earlier work, Section III the data and Section IV the method. 
 
 ## Studies on Esenboğa and Türkiye
 
-The fog climatology of Esenboğa is well known. Çamalan et al. [@camalan2010] showed that radiation fog occurred on 75% of the foggy days and that in most observations the RVR fell into the CAT III range, that is, below 350 m. Koyuncu et al. [@koyuncu2022] repeated the analysis for 2011–2020 and linked the long episode of December 2019 to a stationary high and a strong inversion near the ground. Tek [@tek2024] divided fogs at six airports into onset, critical and clearing phases according to the CAT limits and found 04:30–07:00 UTC to be the riskiest hours at Esenboğa. For the whole country, Baltacı et al. [@baltaci2022] examined the 2014–2019 records of 105 stations and reported that radiation fog is common in the central and eastern regions in winter.
+The fog climatology of Esenboğa is well known. Çamalan et al. [@camalan2010] showed that 75% of the fogs were radiation fog and that the RVR fell below 350 m in more than half of the fog observations. Koyuncu et al. [@koyuncu2022] repeated the analysis for 2011–2020, found a radiation fog share of 62%, and linked the long episode of December 2019 to high pressure strengthening around Ankara and a very stable atmosphere. Tek [@tek2024] divided fogs at six airports into onset, critical and clearing phases according to the CAT limits and found 04:30–07:00 UTC to be the riskiest hours at Esenboğa. For the whole country, Baltacı et al. [@baltaci2022] examined the 2014–2019 records of 105 stations and reported that radiation fog is common in the central and eastern regions in winter.
 
 Forecasting studies are more recent. In a master's thesis, Akbayır [@akbayir2017] applied five classifiers of the WEKA software to the 2011–2016 reports of 67 airports, and BayesNet gave the best result for Esenboğa with a success rate of 0.743. Oğuz and Pekin [@oguz2019] built a neural network that computes the visibility from temperature, dew point, pressure, wind and humidity. Its correlation was 0.80 on 131 observations held out from the training years, but fell to 0.41 and 0.53 in 2016 and 2017, which the network had never seen. In a later doctoral thesis, Akbayır [@akbayir2025] extended the subject to all airports in Türkiye and built six models with METARs of 2015–2024. For Esenboğa, CatBoost gave the highest coefficient of determination (R² = 0.822) and LightGBM the lowest (0.555).
 
-These studies showed that the Esenboğa reports carry information about visibility. In all three, however, it is not clear which time the forecast refers to. If the inputs and the target come from the same report, the model does not forecast the future but recomputes the current visibility from humidity and wind. Since no persistence result is given either, it is not known what these models would add for a forecaster. Elsewhere in Türkiye, logistic regression was tried at Eskişehir and Sabiha Gökçen [@aktas2009; @yilmaz2019], a Bayesian network at Atatürk [@akbayir2016] and a fog stability index at Batman [@deniz2024].
+These studies showed that the Esenboğa reports carry information about visibility. In all three, however, it is not clear which time the forecast refers to. If the inputs and the target come from the same report, the model does not forecast the future but recomputes the current visibility from humidity and wind. Since no persistence result is given either, it is not known what these models would add for a forecaster. Elsewhere in Türkiye, logistic regression was tried at Eskişehir and Sabiha Gökçen [@aktas2009; @yilmaz2019] and a fog stability index at Batman [@deniz2024].
 
 ## Short-Term Visibility Forecasting at Airports
 
-The idea of forecasting from surface reports alone is old. Vislocky and Fritsch [@vislocky1997] showed for the USA that a regression on the reports of surrounding stations beat model output statistics (MOS) at 1, 3 and 6 h. Leyton and Fritsch [@leyton2003] later looked at the effect of a denser station network. Neural networks were tried first in Milan [@pasini2001] and then in Canberra [@fabbian2007], and were also used to produce probabilities [@bremnes2007]. The Canberra study is based on 44 years of records and could discriminate fog at lead times between 3 and 18 h. There are also studies that combine surface reports with numerical model output [@marzban2007] or derive probabilities from 15 years of ensemble forecasts [@herman2016].
+The idea of forecasting from surface reports alone is old. Vislocky and Fritsch [@vislocky1997] showed for the USA that a regression on the reports of surrounding stations beat model output statistics (MOS) at lead times of up to 6 h. Leyton and Fritsch [@leyton2003] later looked at the effect of a denser station network. Neural networks were tried first in Milan [@pasini2001] and then in Canberra [@fabbian2007], and were also used to produce probabilities [@bremnes2007]. The Canberra study is based on 44 years of records and could discriminate fog at lead times between 3 and 18 h. There are also studies that combine surface reports with numerical model output [@marzban2007] or derive probabilities from 15 years of ensemble forecasts [@herman2016].
 
 The studies closest to our problem come from Vienna. Kneringer et al. [@kneringer2019] forecast low-visibility-procedure categories 30 min to 2 h ahead with ordered logistic regression and beat both persistence and human forecasters. The results improved further when the same team moved to decision trees [@dietz2019a; @dietz2019b]. Dietz et al. [@dietz2019b] also showed that local observations are most useful in the first two hours, whereas numerical weather prediction dominates after seven hours.
 
@@ -70,11 +69,11 @@ Table @tab:lit summarizes the studies closest to this paper. The last two column
 
 ## Fog Climate of Esenboğa
 
-Esenboğa (40.13° N, 32.99° E) lies on a plateau about 28 km northeast of the city center at an elevation of 953 m. Long winter nights, frequent high pressure and snow cover help the ground to cool, and when moisture left behind by a front is added, the conditions for fog are complete [@camalan2010; @koyuncu2022].
+Esenboğa (40.13° N, 32.99° E) lies on a plateau about 28 km northeast of the city center at an elevation of 953 m. Long winter nights and frequent high pressure help the ground to cool, which favors radiation fog [@camalan2010; @koyuncu2022].
 
 Fog occurs mainly in winter here (Fig. @fig:clim). Of all observations with a visibility below 1000 m, 94.6% fall between October and February. It is observed 4.3% of the time in December and 3.7% in January, and hardly ever from June to September. The foggiest hour of the day is 08 local time (2.8%) and the clearest is 15.
 
-We compared the data set with the published climatology. For 2011–2020 we found 819.5 h, close to the 802 h given by Koyuncu et al. [@koyuncu2022] for the same period. The RVR was 350 m or less in 55.5% of the fog observations, which agrees with the finding of Çamalan et al. [@camalan2010] that most fogs fall into the CAT III range.
+We compared the data set with the published climatology. For 2011–2020 we found 819.5 h, close to the 802 h given by Koyuncu et al. [@koyuncu2022] for the same period. The RVR was 350 m or less in 55.5% of the fog observations. Çamalan et al. [@camalan2010] also found this share to be more than half.
 
 Half of the 537 fog episodes lasted 2 h at most, one in ten lasted 9 h or longer, and the longest went on for 35.5 h. With most episodes this short, the real question becomes when the fog starts and when it ends. Fog has also become rarer over the years: from about 130 h per year in 2005–2012, the total fell to about 50 h in 2020–2025.
 
@@ -84,9 +83,9 @@ Half of the 537 fog episodes lasted 2 h at most, one in ten lasted 9 h or longer
 
 We used the half-hourly METARs (issued at 20 and 50 min past each hour, UTC) and the special reports (SPECI) from January 2005 to October 2026. The report texts were downloaded from the Iowa Environmental Mesonet (IEM) archive [@iem]. Some of the older records in this archive, however, are not original METARs; they were produced later from the Integrated Surface Database of NCEI, contain no RVR or TREND groups and give the visibility in steps of miles. We discarded them and filled the gaps with original texts from Ogimet [@ogimet].
 
-Every METAR ends with the forecaster's 2-h TREND forecast (NOSIG, BECMG or TEMPO). We could not obtain the TAFs of past years reliably. Since the NOAA Aviation Weather Center [@awc] provides only the last 30 days, the comparison with the TAF is limited to the real-time period.
+Every METAR ends with the forecaster's 2-h TREND forecast (NOSIG, BECMG or TEMPO). Since the NOAA Aviation Weather Center [@awc] provides only the last 30 days of TAFs, the comparison with the TAF is limited to the real-time period.
 
-To read the reports we wrote a METAR/TAF decoder that follows the WMO codes [@wmo306]. It extracts the visibility, the RVR of every runway, weather, clouds, temperature and dew point, pressure and the change groups, and it also corrects frequent typing errors such as "NO SIG" or "Q1 015". In quality control, corrupt reports were removed and values outside physical limits and isolated jumps were deleted. Table @tab:data summarizes the data set.
+To read the reports we wrote a METAR/TAF decoder that follows the WMO codes [@wmo306]. It extracts the visibility, the RVR of every runway, weather, clouds, temperature and dew point, pressure and the change groups, and it also corrects frequent typing errors. In quality control, corrupt reports were removed and values outside physical limits and isolated jumps were deleted. Table @tab:data summarizes the data set.
 
 {{table:data_summary|col}}{#tab:data}
 
@@ -138,13 +137,13 @@ The code was written in Python with scikit-learn [@pedregosa2011] and PyTorch [@
 
 Fog makes up only 1.0% of the observations, and an RVR below 350 m only 0.6%. A common remedy for such rare events is to balance the training data [@he2009]. We tested whether this helps on LR and LightGBM with four options: leaving the data as they are, class weights, SMOTE [@chawla2002] and random undersampling.
 
-Weighting and resampling distort the probabilities, so every model was calibrated after training. Whether to use no calibration, Platt scaling [@platt1999] or isotonic regression [@zadrozny2002] was decided by the Brier score in a cross-validation that leaves one season out [@niculescu2005]. The warning threshold $\tau_{h}$ is the value that maximizes the CSI on the validation set.
+Weighting and resampling distort the probabilities, so every model was calibrated after training. Whether to use no calibration, Platt scaling [@platt2000] or isotonic regression [@zadrozny2002] was decided by the Brier score in a cross-validation that leaves one season out [@niculescu2005]. The warning threshold $\tau_{h}$ is the value that maximizes the CSI on the validation set.
 
 ## Training, Validation and Test
 
 We split the data in time order (Table @tab:split). Records up to the summer of 2019 were used for training, the following three seasons for choosing the settings, and the seasons 2022/23–2025/26 for measuring the results. Everything after July 2026 was kept for the operational evaluation. A random split would be misleading here, because consecutive half hours of the same fog are nearly identical, and if one goes to training and the other to testing, the model appears to forecast an episode that it has memorized [@kaufman2012; @vorndran2022].
 
-The test seasons were not used in any decision on hyperparameters, calibration or thresholds. We also wrote two automatic tests against leakage: the first checks that the features do not change when all reports after $t$ are deleted, the second that the target does not reuse the observation at $t$.
+The test seasons were not used in any decision on hyperparameters, calibration or thresholds. The absence of leakage was also checked: the features do not change when all reports after $t$ are deleted, and the target does not reuse the observation at $t$.
 
 {{table:splits|col}}{#tab:split}
 
@@ -194,7 +193,7 @@ The LightGBM models were put into use in a web application (Fig. @fig:app). It d
 
 ![col](app_screenshot.png){#fig:app} The early-warning application. Left: a summary of the situation, a runway scene drawn from the observed visibility and the probabilities for the next 6 h. Right: the factors behind the selected hour and the ILS category.
 
-A public copy runs every half hour on GitHub Actions and is published at https://atasakik.github.io/esenboga-fog-nowcasting/. Timing was a problem on the first day: GitHub's own scheduler ran only twice in eleven hours, so we connected the runs to an external scheduler. The routine reports reach the data service 8–17 min after the observation, and the runs were therefore set to 10 and 40 min past each hour. If a time is still skipped, the next run computes it afterwards using only the reports up to that time; these forecasts are marked separately and are not included in the real-time scores.
+The forecasts are renewed every half hour, after the new METAR has reached the data service, which takes 8–17 min from the observation. A skipped forecast time is computed afterwards using only the reports up to that time. These forecasts are marked separately and are not included in the real-time scores.
 
 # Results
 
@@ -232,11 +231,11 @@ The forecaster's rule caught 380 of the 446 slots at 1 h (POD 0.85) but needed 5
 
 Fig. @fig:value shows what these scores mean for a user. For a user whose protective action is cheap ($\alpha$ = 0.05), the value of the ensemble is 0.89, 0.77 and 0.70 at 1, 3 and 6 h. For persistence it is 0.78, 0.46 and 0.19, and for the TREND at 1 h it is 0.74. At $\alpha$ = 0.2 the ensemble stays at 0.81, 0.55 and 0.39, while persistence falls to 0.36 at 3 h and 0.04 at 6 h. With a model that gives probabilities, each user can choose a threshold, which a yes–no forecast does not allow.
 
-![page](economic_value.png){#fig:value} Relative economic value of the best model of each family and of the reference forecasts. The horizontal axis is the user's cost–loss ratio. For probability forecasts, action is taken if $p \ge \alpha$.
-
 Training times are short: 3 s for LightGBM, 5 s for LR and 275 s for the EBM (Table @tab:cost). What really separates the models is how well they can be explained. LR and the EBM explain their own forecasts directly, tree models can be explained exactly with TreeSHAP, and neural networks and the ensemble need approximate methods. For the 1-h forecast, choosing the EBM, a readable model, costs almost nothing. The price rises with the lead time: in PR-AUC the GRU is ahead of the EBM by 0.05 at 3 h and 0.08 at 6 h.
 
-{{table:cost|col}}{#tab:cost}
+{{table:cost|page}}{#tab:cost}
+
+![page](economic_value.png){#fig:value} Relative economic value of the best model of each family and of the reference forecasts. The horizontal axis is the user's cost–loss ratio. For probability forecasts, action is taken if $p \ge \alpha$.
 
 ## Comparison with the TREND
 
@@ -298,9 +297,9 @@ At 16:20 UTC, half an hour before the fog returned, the visibility was 1200 m an
 
 ## Real-Time Results
 
-The live system was checked in two ways. When the archive of July–October 2026 was replayed with the code of the web application, 5 727–5 737 forecasts were produced per lead time; there was no fog in this period and the system gave no warning. Then the features were recomputed from scratch at 40 random times in the way the live system does it, and the largest difference from the batch computation was 0.0 in 240 comparisons.
+It was checked at 40 random times that the live system gives the same forecasts as the offline study, and no difference was found in 240 comparisons. When the archive of July–October 2026 was processed again with the same code, 5 727–5 737 forecasts were produced per lead time. There was no fog in this period and the system gave no warning.
 
-The real-time record used here starts on 29 October 2026 and was frozen on 15 December 2026 at 00 UTC (46.3 days). Of the 2 224 forecast times, 2 167 were computed on time and 54 afterwards, and 3 were lost. On GitHub Actions 2 162 runs succeeded and 5 were cut short by platform errors.
+The real-time record used here starts on 29 October 2026 and was frozen on 15 December 2026 at 00 UTC (46.3 days). Of the 2 224 forecast times, 2 167 were computed on time and 54 afterwards, and 3 were lost.
 
 In this period the visibility was below 1000 m in 39 half-hourly observations. They belong to five episodes (Table @tab:episodes, Fig. @fig:live): four fogs and one snowfall. In three of the fogs the RVR fell to 225–275 m, which requires CAT III.
 
@@ -310,9 +309,9 @@ Table @tab:live gives the results of 12 985 real-time forecasts. From 2 h onward
 
 At 1 h the model fell behind: 0.47 for LightGBM, 0.54 for the TREND and 0.56 for persistence. Most of the gap comes from the snowfall on 11 December (episode 4). Snow lowered the visibility to 700–900 m for 4 h. Since the model had learned radiation fog, its probability stayed below 0.23 and it missed all eight observations, while persistence caught six. Without this episode and the 2 h around it, the 1-h CSI is 0.56 for the model and 0.55 for persistence, and at the other lead times the model leads (0.50 against 0.38 at 2 h, 0.39 against 0.29 at 3 h and 0.17 against 0.07 at 6 h).
 
-{{table:live|col}}{#tab:live}
+A warning was given before the onset of three of the five episodes, the earliest 6 h ahead. Four episodes were flagged at the watch level. No warning could be given for the longest CAT III fog (episode 2): the visibility had dropped from 2500 to 400 m in 30 min, and there was only a watch from 5 h before. So the weakness seen in the test seasons showed up in the live record as well. Once the fog had formed, the model followed it well and forecast 23 of the 24 observations of episodes 2 and 5 one hour ahead. The scores are still lower than in the test seasons (LightGBM 0.47, 0.34 and 0.16 at 1, 3 and 6 h, against 0.73, 0.47 and 0.30 in the test).
 
-A warning was given before the onset of three of the five episodes, the earliest 6 h ahead. Four episodes were flagged at the watch level. The longest CAT III fog (episode 2) came without warning: the visibility had dropped from 2500 to 400 m in 30 min, and all we had was a watch from 5 h before. So the weakness seen in the test seasons showed up in the live record as well. Once the fog had formed, the model followed it well and forecast 23 of the 24 observations of episodes 2 and 5 one hour ahead. The scores are still lower than in the test seasons (LightGBM 0.47, 0.34 and 0.16 at 1, 3 and 6 h, against 0.73, 0.47 and 0.30 in the test).
+{{table:live|page}}{#tab:live}
 
 ![page](live_season.png){#fig:live} Real-time record, 29 October–14 December 2026 (UTC). (a) Observed visibility, RVR when reported (dots) and the five numbered episodes. The dashed line is 1000 m. (b), (c) Episode 2 and episodes 4 and 5: visibility and RVR at the top, and at the bottom the probabilities issued 1, 3 and 6 h before each hour. Filled markers show warnings (p ≥ τ), gray areas a visibility below 1000 m.
 
@@ -324,30 +323,30 @@ About half of these observations belong to the snowfall. The forecasters had ann
 
 # Discussion
 
-Let us return to the three questions of the introduction. From the airport's own reports alone, fog can be forecast well 1 h ahead, moderately 3 h ahead, and 6 h ahead weakly but still much better than by persistence. The hard part is the start of the fog, not its duration. A METAR from a single point does not show moisture arriving from the surroundings or an inversion a few hundred meters above the ground, so numerical model, satellite or ceilometer data should help most in forecasting the onset [@herman2016; @kamangir2021].
+The answer to the first question of the introduction is that, from the airport's own reports alone, fog can be forecast well 1 h ahead, moderately 3 h ahead, and 6 h ahead weakly but still much better than by persistence. The hard part is the start of the fog, not its duration. A METAR from a single point does not show moisture arriving from the surroundings or an inversion a few hundred meters above the ground, so numerical model, satellite or ceilometer data should help most in forecasting the onset [@herman2016; @kamangir2021].
 
 The answer to the second question depends on which official forecast is meant. At 1 h the TREND behaves almost like persistence; it hardly ever says that fog will form and seldom that it will clear. Even simple statistical support could give the forecaster something here. The TAF is different, because the forecaster also looks at numerical models and could see a large-scale event such as the snow almost a day ahead. Dietz et al. [@dietz2019b] had shown for Vienna as well that numerical prediction takes over from observations as the lead time grows. Our model should therefore be used next to the TAF, for the timing of the next few hours.
 
-Which model is chosen makes comparatively little difference. Any model is much further from persistence than the good models are from each other. Tree models lead at 1 h, which agrees with what is known about tabular data [@grinsztajn2022]. At 3–6 h the recurrent networks move ahead, perhaps because the course of the last 12 h carries more information at these lead times. The ensemble gave the most consistent results, but it requires training twelve models. This is why the web application uses LightGBM: it is second overall, trains in seconds, and each of its forecasts can be explained exactly.
+As for the third question, the choice of model makes comparatively little difference. Any model is much further from persistence than the good models are from each other. Tree models lead at 1 h, which agrees with what is known about tabular data [@grinsztajn2022]. At 3–6 h the recurrent networks move ahead, perhaps because the course of the last 12 h carries more information at these lead times. The ensemble gave the most consistent results, but it requires training twelve models. This is why the web application uses LightGBM: it is second overall, trains in seconds, and each of its forecasts can be explained exactly.
 
 Our results cannot be compared directly with the earlier studies on Esenboğa. Two of them computed the visibility itself, and the third classified fog without stating a lead time. There is still one thing in common. The network of Oğuz and Pekin [@oguz2019] became clearly worse in the years it had not seen. Our real-time scores were also below the test scores. A test set taken from the training years does not reveal such a loss.
 
-As for the limits of the study, only one airport was examined, and whether the models can be moved to other airports was not tested [@cerda2025]. The comparison with the TAF rests on two months of data, and only one of them contains low visibility. There are five episodes in the real-time record. Our target counts every low visibility regardless of its cause, yet the models mostly learned radiation fog; snow needs additional features of its own, perhaps even a separate target. Four test seasons are few for ranking models that are close to each other, and tabular foundation models [@hollmann2025], which cannot use 250 000 training examples without subsampling, were not tried either. Finally, because fog has become rarer over 21 years, the models will have to be retrained from time to time.
+As for the limits of the study, only one airport was examined, and whether the models can be moved to other airports was not tested [@cerda2025]. The comparison with the TAF rests on two months of data, and only one of them contains low visibility. There are five episodes in the real-time record. Our target counts every low visibility regardless of its cause, yet the models mostly learned radiation fog; snow needs additional features of its own, perhaps even a separate target. Four test seasons are few for ranking models that are close to each other. New foundation models for small tabular data [@hollmann2025] were not tried either. Finally, because fog has become rarer over 21 years, the models will have to be retrained from time to time.
 
 # Conclusion
 
 In this paper fog and low visibility at Esenboğa Airport were forecast 1, 3 and 6 h ahead with 21.8 years of METAR/SPECI reports. Over the four test seasons all thirteen models scored higher than persistence, and the difference is statistically significant except for the analog forecast at 1 h. The ensemble came first overall and LightGBM second. At 1 h LightGBM also beat the official TREND forecast by 0.106 in CSI.
 
-In the first 46 days of real-time operation the system covered 99.9% of the forecast times and warned ahead of three of the five episodes. It did better than persistence from 2 h onwards, but more episodes are needed to say whether this advantage is significant. The snowfall it missed and the fog that came without warning have also set the next steps. Numerical weather prediction will be added to the model, snow will be handled separately, and the record will be continued to the end of the season and compared with the TAF again.
+In the first 46 days of real-time operation the system covered 99.9% of the forecast times and warned ahead of three of the five episodes. It did better than persistence from 2 h onwards, but more episodes are needed to say whether this advantage is significant. The missed snowfall and the fog without a warning also set the next steps: numerical weather prediction will be added to the model, snow will be handled separately, and the record will be continued to the end of the season and compared with the TAF again.
 
 # Appendix {-}
 
-Table @tab:hp lists the selected hyperparameters. The data set, the decoder, the training and evaluation scripts, the trained models, the figures in Turkish and English and the web application can be found at https://github.com/AtaSakik/esenboga-fog-nowcasting.
+Table @tab:hp lists the selected hyperparameters. The data set, source code and trained models are openly available at https://github.com/AtaSakik/esenboga-fog-nowcasting, and the application at https://atasakik.github.io/esenboga-fog-nowcasting/.
 
 {{table:hyperparams|col}}{#tab:hp}
 
 # Acknowledgment {-}
 
-I thank the Iowa Environmental Mesonet, Ogimet and the NOAA Aviation Weather Center for opening their archives to everyone, and the instructor of the YMH453 Machine Learning course for the support given during the project.
+The author thanks the Iowa Environmental Mesonet, Ogimet and the NOAA Aviation Weather Center for making their archives of reports available to everyone.
 
 # References {-}

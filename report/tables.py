@@ -132,14 +132,14 @@ def literature(lang):
     ns = L(lang, "not stated", "belirtilmemiş")
     other = [
         row("vislocky1997",
-            ("Vislocky and Fritsch (1997)", "USA", "surrounding stations", "linear regression", "1, 3, 6 h", "MOS"),
-            ("Vislocky ve Fritsch (1997)", "ABD", "çevre istasyonlar", "doğrusal regresyon", "1, 3, 6 sa", "MOS")),
+            ("Vislocky and Fritsch (1997)", "USA", "surrounding stations", "linear regression", "up to 6 h", "MOS"),
+            ("Vislocky ve Fritsch (1997)", "ABD", "çevre istasyonlar", "doğrusal regresyon", "6 saate kadar", "MOS")),
         row("fabbian2007",
             ("Fabbian et al. (2007)", "Canberra, 44 years", "surface observations", "neural network", "3–18 h", "–"),
             ("Fabbian vd. (2007)", "Canberra, 44 yıl", "yer rasatları", "yapay sinir ağı", "3–18 sa", "–")),
         row("hansen2007",
-            ("Hansen (2007)", "190 Canadian airports", "METAR, numerical model", "analog", "0–24 h", "persistence, TAF"),
-            ("Hansen (2007)", "190 Kanada havalimanı", "METAR, sayısal model", "analog", "0–24 sa", "kalıcılık, TAF")),
+            ("Hansen (2007)", "190 Canadian airports", "METAR, numerical model", "analog", "1–24 h", "persistence, TAF"),
+            ("Hansen (2007)", "190 Kanada havalimanı", "METAR, sayısal model", "analog", "1–24 sa", "kalıcılık, TAF")),
         row("kneringer2019",
             ("Kneringer et al. (2019)", "Vienna, cold season", "surface observations", "ordered logistic regression",
              "0.5–2 h", "persistence, forecasters"),
